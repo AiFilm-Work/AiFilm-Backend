@@ -13,3 +13,11 @@ server:
     remoteip:
       remote-ip-header: x-forwarded-for
       protocol-header: x-forwarded-proto
+
+aifilm:
+  auth:
+    # ID 토큰의 aud와 비교할 우리 앱 키. 환경변수가 빠지면 빈 값이 되어 SocialLoginProperties 검증에서 시작이 실패한다.
+    kakao:
+      native-app-key: ${AIFILM_AUTH_KAKAO_NATIVE_APP_KEY:}
+    google:
+      web-client-id: ${AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID:}

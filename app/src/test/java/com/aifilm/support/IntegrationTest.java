@@ -13,7 +13,12 @@ import org.springframework.core.annotation.AliasFor;
 // local 프로파일로 뜨지만 로컬 샘플 데이터(db/sample)는 넣지 않는다. 테스트가 직접 넣은 데이터만 보도록 하기 위해서다.
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(properties = "spring.flyway.locations=classpath:db/migration")
+@SpringBootTest(properties = {
+        "spring.flyway.locations=classpath:db/migration",
+        // prod 프로파일로 뜨는 테스트도 있어서 소셜 로그인 앱 키를 넣어 준다 (prod는 키가 비어 있으면 시작이 실패한다)
+        "aifilm.auth.kakao.native-app-key=test-kakao-native-app-key",
+        "aifilm.auth.google.web-client-id=test-google-web-client-id"
+})
 @ImportTestcontainers(MySqlTestContainer.class)
 public @interface IntegrationTest {
 

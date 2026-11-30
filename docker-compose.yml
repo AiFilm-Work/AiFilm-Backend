@@ -17,7 +17,7 @@ services:
     volumes:
       - aifilm-mysql-data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -27,7 +27,7 @@ services:
   #   docker compose --profile app up -d --build
   # 프로파일 없이 docker compose up -d만 하면 지금처럼 MySQL만 뜬다.
   app:
-    profiles: ["app"]
+    profiles: [ "app" ]
     build: .
     image: aifilm-app:local
     container_name: aifilm-app
@@ -43,6 +43,9 @@ services:
       DB_PASSWORD: ${DB_PASSWORD}
       AIFILM_API_ENABLED: ${AIFILM_API_ENABLED:-true}
       AIFILM_WORKER_ENABLED: ${AIFILM_WORKER_ENABLED:-true}
+      # 이미지는 prod 프로파일로 뜨므로 키가 필요하다. 로컬에서는 키가 없어도 뜨게 자리표시자를 쓴다(소셜 로그인만 실패)
+      AIFILM_AUTH_KAKAO_NATIVE_APP_KEY: ${AIFILM_AUTH_KAKAO_NATIVE_APP_KEY:-local-kakao-native-app-key}
+      AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID: ${AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID:-local-google-web-client-id}
     ports:
       - "8080:8080"
 

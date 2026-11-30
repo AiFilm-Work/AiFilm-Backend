@@ -17,3 +17,9 @@ aifilm:
   cors:
     # 로컬 프론트 개발 서버(Next.js 기본 포트)에서 브라우저로 API를 부를 수 있게 한다
     allowed-origins: http://localhost:3000
+  auth:
+    kakao:
+      native-app-key: ${AIFILM_AUTH_KAKAO_NATIVE_APP_KEY:local-kakao-native-app-key}
+    google:
+      web-client-id: ${AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID:local-google-web-client-id}
+
