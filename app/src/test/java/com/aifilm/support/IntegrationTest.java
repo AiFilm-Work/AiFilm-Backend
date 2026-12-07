@@ -17,7 +17,8 @@ import org.springframework.core.annotation.AliasFor;
         "spring.flyway.locations=classpath:db/migration",
         // prod 프로파일로 뜨는 테스트도 있어서 소셜 로그인 앱 키를 넣어 준다 (prod는 키가 비어 있으면 시작이 실패한다)
         "aifilm.auth.kakao.native-app-key=test-kakao-native-app-key",
-        "aifilm.auth.google.web-client-id=test-google-web-client-id"
+        "aifilm.auth.google.web-client-id=test-google-web-client-id",
+        "aifilm.token.access-token-signing-key=integration-test-access-token-signing-key-0123456789abcdef"
 })
 @ImportTestcontainers(MySqlTestContainer.class)
 public @interface IntegrationTest {

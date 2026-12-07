@@ -46,6 +46,7 @@ services:
       # 이미지는 prod 프로파일로 뜨므로 키가 필요하다. 로컬에서는 키가 없어도 뜨게 자리표시자를 쓴다(소셜 로그인만 실패)
       AIFILM_AUTH_KAKAO_NATIVE_APP_KEY: ${AIFILM_AUTH_KAKAO_NATIVE_APP_KEY:-local-kakao-native-app-key}
       AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID: ${AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID:-local-google-web-client-id}
+      AIFILM_ACCESS_TOKEN_SIGNING_KEY: ${AIFILM_ACCESS_TOKEN_SIGNING_KEY:-local-only-access-token-signing-key-do-not-use-in-prod-0123456789}
     ports:
       - "8080:8080"
 

@@ -29,3 +29,6 @@ aifilm:
     enabled: true
   worker:
     enabled: true
+  token:
+    access-token-ttl: 30m
+    refresh-token-ttl: 30d

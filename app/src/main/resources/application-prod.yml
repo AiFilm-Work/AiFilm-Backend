@@ -21,3 +21,6 @@ aifilm:
       native-app-key: ${AIFILM_AUTH_KAKAO_NATIVE_APP_KEY:}
     google:
       web-client-id: ${AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID:}
+  token:
+    # Access Token 서명 키. 환경변수가 빠지면 빈 값이 되어 AuthTokenProperties 검증에서 시작이 실패한다
+    access-token-signing-key: ${AIFILM_ACCESS_TOKEN_SIGNING_KEY:}

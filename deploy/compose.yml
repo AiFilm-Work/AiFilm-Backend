@@ -19,6 +19,8 @@ services:
       # ID 토큰의 aud와 비교할 우리 앱 키. 비밀 값은 아니지만 빠지면 모든 로그인이 실패하므로 필수로 받는다
       AIFILM_AUTH_KAKAO_NATIVE_APP_KEY: ${AIFILM_AUTH_KAKAO_NATIVE_APP_KEY:?AIFILM_AUTH_KAKAO_NATIVE_APP_KEY를 .env에 지정하세요}
       AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID: ${AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID:?AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID를 .env에 지정하세요}
+      # Access Token 서명 키(비밀 값). 빠지면 토큰을 발급할 수 없으므로 필수로 받는다
+      AIFILM_ACCESS_TOKEN_SIGNING_KEY: ${AIFILM_ACCESS_TOKEN_SIGNING_KEY:?AIFILM_ACCESS_TOKEN_SIGNING_KEY를 .env에 지정하세요}
       # 서버 메모리가 2GB라 컨테이너 상한(1.5GB)의 65%를 힙으로 쓰고, 나머지는 메타스페이스·스레드 등에 남긴다
       JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=65.0"
     mem_limit: 1536m

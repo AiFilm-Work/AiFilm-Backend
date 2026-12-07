@@ -22,4 +22,6 @@ aifilm:
       native-app-key: ${AIFILM_AUTH_KAKAO_NATIVE_APP_KEY:local-kakao-native-app-key}
     google:
       web-client-id: ${AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID:local-google-web-client-id}
-
+  token:
+    # 로컬 전용 Access Token 서명 키
+    access-token-signing-key: ${AIFILM_ACCESS_TOKEN_SIGNING_KEY:local-only-access-token-signing-key-do-not-use-in-prod-0123456789}
