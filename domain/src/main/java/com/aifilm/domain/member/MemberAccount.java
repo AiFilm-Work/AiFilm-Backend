@@ -27,7 +27,8 @@ public class MemberAccount {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = NICKNAME_MAX_LENGTH)
+    // 회원이 직접 정하기 전까지는 null이다. 화면에는 '관객 + 회원 ID'로 보여준다
+    @Column(length = NICKNAME_MAX_LENGTH)
     private String nickname;
 
     @Column(length = 2048)
@@ -49,25 +50,14 @@ public class MemberAccount {
     @Column(nullable = false)
     private LocalDateTime updatedAt;
 
-    private MemberAccount(String nickname, String profileImageUrl) {
-        validateNickname(nickname);
-        this.nickname = nickname;
+    private MemberAccount(String profileImageUrl) {
         this.profileImageUrl = profileImageUrl;
         this.role = MemberRole.MEMBER;
         this.status = MemberStatus.ACTIVE;
     }
 
-    private static void validateNickname(String nickname) {
-        if (nickname == null || nickname.isBlank()) {
-            throw new IllegalArgumentException("닉네임은 비어 있을 수 없습니다.");
-        }
-        if (nickname.length() > NICKNAME_MAX_LENGTH) {
-            throw new IllegalArgumentException("닉네임은 " + NICKNAME_MAX_LENGTH + "자를 넘을 수 없습니다.");
-        }
-    }
-
-    public static MemberAccount join(String nickname, String profileImageUrl) {
-        return new MemberAccount(nickname, profileImageUrl);
+    public static MemberAccount join(String profileImageUrl) {
+        return new MemberAccount(profileImageUrl);
     }
 
     @PrePersist

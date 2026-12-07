@@ -32,7 +32,7 @@ class RefreshTokenRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        memberId = entityManager.persistAndFlush(MemberAccount.join("nickname123", null)).getId();
+        memberId = entityManager.persistAndFlush(MemberAccount.join(null)).getId();
     }
 
     @Test

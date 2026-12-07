@@ -31,7 +31,7 @@ class MemberAuthRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        memberId = entityManager.persistAndFlush(MemberAccount.join("nickname123", null)).getId();
+        memberId = entityManager.persistAndFlush(MemberAccount.join(null)).getId();
     }
 
     @Test
@@ -71,7 +71,7 @@ class MemberAuthRepositoryTest {
         // given
         final String providerUserId = "same_provider_user_id";
 
-        Long otherMemberId = entityManager.persistAndFlush(MemberAccount.join("nickname345", null)).getId();
+        Long otherMemberId = entityManager.persistAndFlush(MemberAccount.join(null)).getId();
 
         MemberAuth kakaoMemberAuth = MemberAuth.connect(memberId, AuthProvider.KAKAO, providerUserId);
         MemberAuth googleMemberAuth = MemberAuth.connect(otherMemberId, AuthProvider.GOOGLE, providerUserId);
@@ -99,7 +99,7 @@ class MemberAuthRepositoryTest {
     @Test
     void 같은_인증_제공자와_인증_제공자_ID는_두_번_저장할_수_없다() {
         // given
-        Long otherMemberId = entityManager.persistAndFlush(MemberAccount.join("nickname345", null)).getId();
+        Long otherMemberId = entityManager.persistAndFlush(MemberAccount.join(null)).getId();
 
         memberAuthRepository.save(MemberAuth.connect(memberId, AuthProvider.KAKAO, KAKAO_PROVIDER_USER_ID));
         entityManager.flush();

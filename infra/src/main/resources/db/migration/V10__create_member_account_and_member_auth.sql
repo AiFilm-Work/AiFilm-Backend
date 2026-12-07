@@ -3,7 +3,10 @@
 -- member_account
 -- 1. email은 만들지 않았다. 지금은 카카오/구글 로그인만 지원하고, 두 곳에서 이메일을 받지 않는다.
 --    이후 필요 시 이메일 로그인을 붙일 때 NULL 허용 컬럼으로 추가한다.
--- 2. nickname에 UNIQUE를 걸었다.
+-- 2. nickname은 NULL을 허용하고 UNIQUE를 걸었다.
+--    가입할 때는 비워 두고 화면에는 '관객 + 회원 ID'로 보여준다. 회원 ID는 겹치지 않아서 닉네임을 만들거나 중복을 검사하지 않아도 된다.
+--    NULL이면 회원이 아직 닉네임을 정하지 않은 것이고, 리뷰·댓글처럼 닉네임이 남에게 보이는 기능은 닉네임을 정한 회원만 쓸 수 있게 한다.
+--    MySQL의 UNIQUE는 NULL을 여러 개 허용한다.
 
 -- member_auth
 -- 1. (provider, provider_user_id)에 UNIQUE를 걸었다.
@@ -14,7 +17,7 @@
 CREATE TABLE member_account
 (
     id                BIGINT        NOT NULL AUTO_INCREMENT,
-    nickname          VARCHAR(50)   NOT NULL,
+    nickname          VARCHAR(50)   NULL,
     profile_image_url VARCHAR(2048) NULL,
     role              VARCHAR(20)   NOT NULL DEFAULT 'MEMBER' COMMENT 'MEMBER, ADMIN',
     status            VARCHAR(20)   NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE, WITHDRAWN',
