@@ -46,8 +46,9 @@ services:
       # 이미지는 prod 프로파일로 뜨므로 키가 필요하다. 로컬에서는 키가 없어도 뜨게 자리표시자를 쓴다(소셜 로그인만 실패)
       AIFILM_AUTH_KAKAO_NATIVE_APP_KEY: ${AIFILM_AUTH_KAKAO_NATIVE_APP_KEY:-local-kakao-native-app-key}
       AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID: ${AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID:-local-google-web-client-id}
-      # 서명 키는 비밀 값이라 자리표시자를 두지 않는다. .env에 무작위 키를 넣는다
-      AIFILM_ACCESS_TOKEN_SIGNING_KEY: ${AIFILM_ACCESS_TOKEN_SIGNING_KEY:?AIFILM_ACCESS_TOKEN_SIGNING_KEY를 .env에 지정하세요}
+      # 서명 키는 비밀 값이라 자리표시자를 두지 않는다. 비어 있으면 앱이 뜨지 않는다(AuthTokenProperties)
+      # :? 로 막으면 Compose가 프로파일과 상관없이 검사해서 MySQL만 띄울 때도 실패하므로 빈 값으로 넘긴다
+      AIFILM_ACCESS_TOKEN_SIGNING_KEY: ${AIFILM_ACCESS_TOKEN_SIGNING_KEY:-}
     ports:
       - "8080:8080"
 
