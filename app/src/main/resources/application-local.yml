@@ -1,4 +1,4 @@
-# 로컬 실행용 설정. docker compose로 띄운 MySQL에 붙는다. 접속 정보는 환경변수가 없으면 .env.example과 같은 기본값을 쓰고, 비밀번호(DB_PASSWORD)만 환경변수로 받는다.
+# 로컬 실행용 설정. docker compose로 띄운 MySQL에 붙는다. 접속 정보는 환경변수가 없으면 .env.example과 같은 기본값을 쓰고, 비밀 값(DB_PASSWORD, AIFILM_ACCESS_TOKEN_SIGNING_KEY)은 기본값 없이 환경변수로만 받는다.
 spring:
   datasource:
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:aifilm}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
@@ -23,5 +23,5 @@ aifilm:
     google:
       web-client-id: ${AIFILM_AUTH_GOOGLE_WEB_CLIENT_ID:local-google-web-client-id}
   token:
-    # 로컬 전용 Access Token 서명 키
-    access-token-signing-key: ${AIFILM_ACCESS_TOKEN_SIGNING_KEY:local-only-access-token-signing-key-do-not-use-in-prod-0123456789}
+    # 비밀 값이라 로컬에서도 기본값을 두지 않는다. 비어 있으면 AuthTokenProperties가 시작을 막는다
+    access-token-signing-key: ${AIFILM_ACCESS_TOKEN_SIGNING_KEY:}
