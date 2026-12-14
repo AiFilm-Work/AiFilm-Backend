@@ -12,6 +12,9 @@
 -- 1. (provider, provider_user_id)에 UNIQUE를 걸었다.
 --    소셜 계정 하나가 회원 두 명에 연결되면 안 되고, 첫 로그인 요청이 동시에 두 번 와도 한 건만 저장되게 DB에서 막는다.
 -- 2. member_id에 member_account FK를 걸었다.
+-- 3. provider_user_id만 utf8mb4_bin으로 대소문자를 구분해 비교한다.
+--    ID 토큰의 sub는 대소문자를 구분하는 값인데, 테이블 기본 콜레이션(utf8mb4_unicode_ci)은 대소문자를 무시해서
+--    대소문자만 다른 다른 계정을 같은 계정으로 보고 그 회원으로 로그인시킬 수 있다.
 
 
 CREATE TABLE member_account
@@ -37,7 +40,7 @@ CREATE TABLE member_auth
     id               BIGINT       NOT NULL AUTO_INCREMENT,
     member_id        BIGINT       NOT NULL,
     provider         VARCHAR(20)  NOT NULL COMMENT 'KAKAO, GOOGLE',
-    provider_user_id VARCHAR(255) NOT NULL COMMENT 'ID 토큰의 sub',
+    provider_user_id VARCHAR(255) COLLATE utf8mb4_bin NOT NULL COMMENT 'ID 토큰의 sub',
     created_at       DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     updated_at       DATETIME(6)  NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
     CONSTRAINT pk_member_auth PRIMARY KEY (id),

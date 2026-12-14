@@ -97,6 +97,26 @@ class MemberAuthRepositoryTest {
     }
 
     @Test
+    void 대소문자만_다른_인증_제공자_사용자_ID는_서로_다른_로그인_수단으로_저장하고_구분해서_찾을_수_있다() {
+        // given
+        // ID 토큰의 sub는 대소문자를 구분하는 값이라, 대소문자만 달라도 서로 다른 계정이다
+        Long otherMemberId = entityManager.persistAndFlush(MemberAccount.join(null)).getId();
+
+        memberAuthRepository.save(MemberAuth.connect(memberId, AuthProvider.GOOGLE, "google-user-abc"));
+        memberAuthRepository.save(MemberAuth.connect(otherMemberId, AuthProvider.GOOGLE, "google-user-ABC"));
+
+        entityManager.flush();
+        entityManager.clear();
+
+        // when
+        MemberAuth foundMemberAuth = memberAuthRepository.findByProviderAndProviderUserId(AuthProvider.GOOGLE,
+                "google-user-ABC").orElseThrow();
+
+        // then
+        assertThat(foundMemberAuth.getMemberId()).isEqualTo(otherMemberId);
+    }
+
+    @Test
     void 같은_인증_제공자와_인증_제공자_ID는_두_번_저장할_수_없다() {
         // given
         Long otherMemberId = entityManager.persistAndFlush(MemberAccount.join(null)).getId();
