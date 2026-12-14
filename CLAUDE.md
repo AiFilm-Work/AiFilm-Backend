@@ -142,6 +142,19 @@ Entity / Repository:
 - 새 예외 유형을 처리하면 `GlobalExceptionHandlerTest`에 HTTP 상태와 응답 본문 검증을 추가한다.
 - 검증 실패 케이스를 문서화할 때는 `errors[].field`, `errors[].reason`도 응답 필드로 문서화한다.
 
+## Authentication
+
+앱이 카카오·구글 SDK로 받은 ID 토큰을 서버가 검증하고, 서버가 발급한 Access Token과 Refresh Token으로 인증한다. 로그인 API는 `POST /api/v1/auth/oauth/{provider}`다.
+
+- ID 토큰은 서명, `iss`, `aud`, `exp`를 모두 검증한 뒤 `sub`를 쓴다. 디코딩만 해서 값을 꺼내 쓰지 않는다. 검증 인터페이스는 `domain`의 `SocialIdTokenVerifier`, 구현은 `infra`에 있다.
+- 토큰이 잘못된 경우(위조, 다른 앱용, 만료)는 401 `AUTH_401_1`, 카카오·구글의 공개 키(JWKS)를 가져오지 못한 경우는 503 `AUTH_503_1`로 나눈다. 앱은 401이면 다시 로그인을, 503이면 잠시 뒤 재시도를 안내한다.
+- ID 토큰 검증은 JWKS를 HTTP로 가져올 수 있어서 트랜잭션 밖에서 한다. DB 커넥션을 쥔 채 외부 응답을 기다리지 않는다.
+- 회원은 (로그인 방식, 그 방식의 사용자 ID)로 구분한다(`member_auth`의 UNIQUE). 이메일이 같아도 계정을 합치지 않는다.
+- 가입할 때 닉네임은 비워 두고(`member_account.nickname` NULL) 화면에는 `관객` + 회원 ID로 보여준다. 카카오·구글 닉네임은 실명일 수 있어 쓰지 않는다. 리뷰·댓글처럼 닉네임이 남에게 보이는 기능은 닉네임을 정한 회원만 쓰게 한다.
+- 같은 계정의 첫 로그인이 동시에 오면 DB UNIQUE로 한 건만 저장한다. 위반은 가입 트랜잭션 밖(`AuthService`)에서 잡고 새 트랜잭션으로 다시 조회해 기존 회원으로 로그인시킨다. 가입 트랜잭션 안에서 잡으면 그 트랜잭션은 롤백만 할 수 있는 상태라 커밋에서 실패한다.
+- Refresh Token은 원문이 아니라 SHA-256 해시만 저장한다. ID 토큰, Access Token, Refresh Token의 원문은 로그에 남기지 않는다.
+- Spring Security 스타터는 아직 넣지 않았다. 넣으면 기본 설정이 모든 API를 막는다. JWT 발급·검증은 `spring-security-oauth2-jose`만 쓰고, 접근 규칙은 Access Token 검증 이슈에서 스타터와 함께 정한다.
+
 ## API Documentation
 
 API 문서는 Controller 테스트(Spring REST Docs + restdocs-api-spec)로 만들고 Swagger UI로 본다.
@@ -215,7 +228,7 @@ Migration:
 - 파일 이름: `V{번호}__{설명}.sql` (예: `V1__create_movie.sql`, `V2__add_movie_runtime.sql`)
   - 번호는 1부터 차례로 올린다. 설명은 영문 소문자 snake_case로 쓴다.
 - 테이블은 ERD 전체를 한 번에 만들지 않는다. 기능을 개발할 때 필요한 테이블을 마이그레이션으로 추가하고, 엔티티·리포지토리 테스트와 같은 PR에 넣는다.
-- ERD(2026-09-28 스냅샷)는 출발점이다. 옮기면서 바꾼 점(컬럼 이름·타입, 빠진 제약, 아직 없는 테이블 참조)은 migration 파일 위 주석에 남긴다.
+- ERD(ERDCloud)는 migration과 함께 갱신한다. migration 파일 위 주석에는 SQL만으로 알 수 없는 결정 이유(예: 컬럼을 NULL로 둔 이유, UNIQUE를 건 이유)만 적는다.
 - main에 머지되기 전, 로컬에만 적용된 migration은 고쳐도 된다. 고친 뒤 `docker compose down -v`로 로컬 DB를 초기화한다.
 - main에 머지된 migration은 CD 배포 때 운영 RDS에 적용되므로 수정하지 않는다. 스키마 변경은 새 migration 파일로 추가한다.
 - 제약과 인덱스에는 이름을 붙인다: `pk_<테이블>`, `uk_<테이블>_<컬럼>`, `fk_<테이블>_<참조 테이블>`, `idx_<테이블>_<컬럼>`, `ck_<테이블>_<컬럼>`. 컬럼이 여러 개면 컬럼 이름을 줄여 이어 붙이고 64자를 넘지 않게 한다. (예: `idx_movie_screening_availability_approved_at`)
@@ -268,6 +281,7 @@ Migration:
 - 환경마다 값이 다른 설정만 프로파일 파일에 두고, 나머지는 `application.yml`에 둔다.
 - DB 접속 정보는 환경변수 `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`로 받는다. 로컬 값은 `.env.example`을 참고한다.
 - 비밀번호, API 키 같은 비밀 값은 설정 파일에 쓰지 않고 환경변수로만 받는다. prod 파일에는 기본값도 두지 않는다.
+- 새 환경 변수는 `deploy/compose.yml`과 `deploy/.env.example`에 함께 추가하고, 머지 전에 서버 `.env`에 먼저 넣는다. compose는 필수 값이 없으면(`${X:?...}`) 컨테이너를 띄우지 않아서, `deploy.sh`가 이전 이미지로 되돌리고 CD가 실패한다.
 - `spring.jpa.open-in-view`는 `false`다. 지연 로딩은 서비스 트랜잭션 안에서 끝내고, 컨트롤러에서 엔티티를 탐색하지 않는다.
 
 Actuator:
@@ -391,6 +405,7 @@ Worker에서는 특히 다음을 검증한다.
 - 노출 상태·평점처럼 바꾸는 domain 메서드가 아직 없는 값은 리포지토리 테스트에서 `MovieFixture`의 SQL 헬퍼(`changeStatus`, `changeRating`)로 바꾼다.
 - 데이터 양과 상관없이 쿼리 수가 같아야 하는 조회 API(홈, 목록)는 app 통합 테스트에서 SELECT 수를 검증한다. MySQL `Com_select` 카운터(`SHOW GLOBAL STATUS`)를 요청 전후로 읽어 차이를 세고, 같은 MySQL을 쓰는 다른 컨텍스트의 잡음을 피하려고 여러 번 재서 최솟값을 쓴다. 데이터가 적을 때와 많을 때의 값이 같은지, 그리고 기대한 쿼리 수인지 확인한다. (예: `HomeApiIntegrationTest`)
 - app 통합 테스트에서 데이터가 필요하면 JDBC로 넣는다(app은 JPA에 컴파일 의존이 없다). 컨테이너를 다른 테스트와 함께 쓰므로 고유 접두사(예: `home-it-`)를 붙여 넣고 `@AfterEach`에서 지운다.
+- 동시 요청을 DB 제약으로 지키는 규칙(예: 같은 계정의 동시 가입)은 서비스 단위 테스트의 mock만으로 끝내지 않고 app 통합 테스트로 확인한다. 스레드 풀과 `CountDownLatch`로 요청을 동시에 출발시키고 응답과 DB 행 수를 검증한다. 충돌이 매번 난다는 보장은 없으므로, 충돌 여부와 상관없이 지켜야 할 결과를 확인한다. (예: `SocialLoginConcurrencyIntegrationTest`)
 
 작업 완료 전 최소한 변경된 모듈의 테스트를 실행한다.
 테스트를 실행하지 못한 경우 그 사실과 이유를 명시한다.

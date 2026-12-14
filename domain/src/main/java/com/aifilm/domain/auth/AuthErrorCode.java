@@ -1,0 +1,18 @@
+package com.aifilm.domain.auth;
+
+import com.aifilm.common.error.ErrorReason;
+import com.aifilm.common.error.HttpStatusCodes;
+import lombok.Getter;
+import lombok.RequiredArgsConstructor;
+
+@Getter
+@RequiredArgsConstructor
+public enum AuthErrorCode implements ErrorReason {
+
+    INVALID_SOCIAL_TOKEN(HttpStatusCodes.UNAUTHORIZED, "AUTH_401_1", "소셜 로그인 정보를 확인할 수 없습니다."),
+    SOCIAL_PROVIDER_UNAVAILABLE(HttpStatusCodes.SERVICE_UNAVAILABLE, "AUTH_503_1", "소셜 로그인을 잠시 사용할 수 없습니다.");
+
+    private final int status;
+    private final String code;
+    private final String message;
+}
