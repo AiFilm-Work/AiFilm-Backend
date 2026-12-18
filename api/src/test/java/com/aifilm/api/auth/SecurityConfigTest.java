@@ -1,6 +1,7 @@
 package com.aifilm.api.auth;
 
 import static org.hamcrest.Matchers.hasItem;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -8,6 +9,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.aifilm.domain.auth.AuthErrorCode;
 import java.time.Duration;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
@@ -31,12 +33,15 @@ import org.springframework.test.web.servlet.MockMvc;
         "aifilm.token.refresh-token-ttl=30d",
         "aifilm.cors.allowed-origins=" + SecurityConfigTest.ALLOWED_ORIGIN
 })
-@Import({SecurityConfig.class, AuthTokenConfig.class})
+@Import({SecurityConfig.class, AuthTokenConfig.class, SecurityErrorResponseHandler.class})
 class SecurityConfigTest {
 
     static final String SIGNING_KEY = "security-test-access-token-signing-key-0123456789";
     static final String ALLOWED_ORIGIN = "https://aifilm.life";
     private static final String BEARER_PREFIX = "Bearer ";
+    private static final String MEMBER_ROLE = "MEMBER";
+    private static final String ADMIN_ROLE = "ADMIN";
+
 
     @Autowired
     private MockMvc mockMvc;
@@ -67,13 +72,19 @@ class SecurityConfigTest {
     void 토큰_없이_로그인이_필요한_API를_호출하면_401로_실패한다() throws Exception {
         // when & then
         mockMvc.perform(get("/test/security/me"))
-                .andExpect(status().isUnauthorized());
+                .andExpectAll(
+                        status().isUnauthorized(),
+                        jsonPath("$.status").value(AuthErrorCode.UNAUTHENTICATED.getStatus()),
+                        jsonPath("$.code").value(AuthErrorCode.UNAUTHENTICATED.getCode()),
+                        jsonPath("$.message").value(AuthErrorCode.UNAUTHENTICATED.getMessage()),
+                        jsonPath("$.data").value(nullValue())
+                );
     }
 
     @Test
     void 유효한_Access_Token이면_회원ID와_권한으로_인증된다() throws Exception {
         // given
-        String accessToken = generateAccessToken(accessTokenEncoder, Instant.now().plus(Duration.ofMinutes(30)));
+        String accessToken = generateAccessToken(Instant.now().plus(Duration.ofMinutes(30)), MEMBER_ROLE);
 
         // when & then
         mockMvc.perform(get("/test/security/me").header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + accessToken))
@@ -87,11 +98,18 @@ class SecurityConfigTest {
     @Test
     void 만료된_Access_Token이면_401로_실패한다() throws Exception {
         // given
-        String expiredAccessToken = generateAccessToken(accessTokenEncoder,
-                Instant.now().minus(Duration.ofHours(1))); // 서버간 시계차이로 만료 후 60초까지 봐주므로 만료시각보다 충분히 지난 시각으로 만든다.
+        // 서버간 시계차이로 만료 후 60초까지 봐주므로 만료시각보다 충분히 지난 시각으로 만든다.
+        String expiredAccessToken = generateAccessToken(Instant.now().minus(Duration.ofHours(1)), MEMBER_ROLE);
+
         // when & then
         mockMvc.perform(get("/test/security/me").header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + expiredAccessToken))
-                .andExpect(status().isUnauthorized());
+                .andExpectAll(
+                        status().isUnauthorized(),
+                        jsonPath("$.status").value(AuthErrorCode.UNAUTHENTICATED.getStatus()),
+                        jsonPath("$.code").value(AuthErrorCode.UNAUTHENTICATED.getCode()),
+                        jsonPath("$.message").value(AuthErrorCode.UNAUTHENTICATED.getMessage()),
+                        jsonPath("$.data").value(nullValue())
+                );
     }
 
     @Test
@@ -108,16 +126,44 @@ class SecurityConfigTest {
                 );
     }
 
-    private static String generateAccessToken(JwtEncoder encoder, Instant expiresAt) {
+    @Test
+    void 일반_회원이_관리자_API를_호출하면_403으로_실패한다() throws Exception {
+        // given
+        String memberAccessToken = generateAccessToken(Instant.now().plus(Duration.ofMinutes(30)), MEMBER_ROLE);
+
+        // when & then
+        mockMvc.perform(
+                        get("/api/v1/admin/movies").header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + memberAccessToken)
+                )
+                .andExpectAll(
+                        status().is(AuthErrorCode.ACCESS_DENIED.getStatus()),
+                        jsonPath("$.status").value(AuthErrorCode.ACCESS_DENIED.getStatus()),
+                        jsonPath("$.code").value(AuthErrorCode.ACCESS_DENIED.getCode()),
+                        jsonPath("$.message").value(AuthErrorCode.ACCESS_DENIED.getMessage()),
+                        jsonPath("$.data").value(nullValue())
+                );
+    }
+
+    @Test
+    void 관리자는_관리자_API를_호출할_수_있다() throws Exception {
+        // given
+        String adminAccessToken = generateAccessToken(Instant.now().plus(Duration.ofMinutes(30)), ADMIN_ROLE);
+
+        // when & then
+        mockMvc.perform(get("/api/v1/admin/movies").header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + adminAccessToken))
+                .andExpect(status().isOk());
+    }
+
+    private String generateAccessToken(Instant expiresAt, String role) {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject("1")
-                .claim(AccessTokenIssuer.ROLE_CLAIM, "MEMBER")
+                .claim(AccessTokenIssuer.ROLE_CLAIM, role)
                 .issuedAt(expiresAt.minus(Duration.ofMinutes(30)))
                 .expiresAt(expiresAt)
                 .build();
         JwsHeader header = JwsHeader.with(MacAlgorithm.HS256).build();
 
-        return encoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
+        return accessTokenEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 
 }

@@ -18,7 +18,8 @@ public class SecurityConfig {
     private static final String ROLE_PREFIX = "ROLE_";
 
     @Bean
-    SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityErrorResponseHandler errorResponseHandler)
+            throws Exception {
         http
                 // 쿠키, 세션을 쓰지 않으므로 CSRF와 폼 로그인, HTTP Basic, 기본 로그아웃이 필요없다
                 .csrf(AbstractHttpConfigurer::disable)
@@ -34,9 +35,17 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/home", "/api/v1/movies/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/swagger-ui.html", "/static/**").permitAll()
                         .requestMatchers("/actuator/health/**", "/error").permitAll()
+                        .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()
                 )
+                // 토큰이 없을 때(401)와 권한이 부족할 때(403)의 예외 시 AIFILM 공통응답으로 응답한다.
+                .exceptionHandling(exception -> exception
+                        .authenticationEntryPoint(errorResponseHandler)
+                        .accessDeniedHandler(errorResponseHandler)
+                )
                 .oauth2ResourceServer(oauth2 -> oauth2
+                        // BearerTokenAuthenticationFilter에서 발생하는 JWT 검증 실패도 AI FILM의 공통 오류 응답 형식으로 처리하도록 설정한다.
+                        .authenticationEntryPoint(errorResponseHandler)
                         .jwt(jwt -> jwt.jwtAuthenticationConverter(jwtAuthenticationConverter()))
                 );
 

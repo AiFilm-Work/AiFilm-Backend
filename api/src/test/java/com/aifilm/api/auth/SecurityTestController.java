@@ -36,4 +36,10 @@ class SecurityTestController {
                 .toList();
         return Map.of("memberId", authentication.getName(), "authorities", authorities);
     }
+
+    // 관리자 API
+    @GetMapping("/api/v1/admin/movies")
+    String adminMovie() {
+        return "ok";
+    }
 }
