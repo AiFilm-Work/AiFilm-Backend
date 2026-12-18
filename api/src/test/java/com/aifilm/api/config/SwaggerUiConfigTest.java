@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.core.io.ClassPathResource;
@@ -21,6 +22,7 @@ import org.springframework.util.DigestUtils;
 
 // 컨트롤러 없이 Swagger UI 리소스 설정만 올린다. 컨트롤러가 늘어나도 이 테스트는 영향을 받지 않는다.
 @WebMvcTest(useDefaultFilters = false)
+@AutoConfigureMockMvc(addFilters = false)
 @Import(SwaggerUiConfig.class)
 class SwaggerUiConfigTest {
 
