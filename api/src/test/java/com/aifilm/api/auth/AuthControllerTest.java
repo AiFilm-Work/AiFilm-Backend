@@ -110,7 +110,7 @@ class AuthControllerTest {
     void ID_토큰_검증에_실패하면_401을_응답한다() throws Exception {
         // given
         given(authService.login(AuthProvider.KAKAO, ID_TOKEN))
-                .willThrow(new BusinessException(AuthErrorCode.INVALID_SOCIAL_TOKEN));
+                .willThrow(new BusinessException(AuthErrorCode.INVALID_SOCIAL_ID_TOKEN));
 
         // when & then
         requestSocialLogin("kakao", REQUEST_BODY)
