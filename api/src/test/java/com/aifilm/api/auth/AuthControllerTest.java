@@ -3,6 +3,7 @@ package com.aifilm.api.auth;
 import static com.epages.restdocs.apispec.MockMvcRestDocumentationWrapper.document;
 import static com.epages.restdocs.apispec.ResourceDocumentation.parameterWithName;
 import static com.epages.restdocs.apispec.ResourceDocumentation.resource;
+import static org.hamcrest.Matchers.nullValue;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.springframework.restdocs.mockmvc.RestDocumentationRequestBuilders.post;
@@ -32,11 +33,14 @@ import org.springframework.test.web.servlet.ResultActions;
 class AuthControllerTest {
 
     private static final String SOCIAL_LOGIN_PATH = "/api/v1/auth/oauth/{provider}";
+    private static final String LOGOUT_PATH = "/api/v1/auth/logout";
     private static final String ID_TOKEN = "eyJraWQiOiJrYWthby1rZXkifQ.kakao-id-token.signature";
     private static final String ACCESS_TOKEN = "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.access-token-signature";
     private static final String REFRESH_TOKEN = "kq3V0b2xf8mZcJ1pQx7RtYw2nL5aB9cD";
-    private static final String REQUEST_BODY = """
+    private static final String LOGIN_REQUEST_BODY = """
             {"idToken": "%s"}""".formatted(ID_TOKEN);
+    private static final String LOGOUT_REQUEST_BODY = """
+            {"refreshToken": "%s"}""".formatted(REFRESH_TOKEN);
 
     @Autowired
     private MockMvc mockMvc;
@@ -44,19 +48,22 @@ class AuthControllerTest {
     @MockitoBean
     private AuthService authService;
 
+    @MockitoBean
+    private LogoutService logoutService;
+
     @Test
-    void 소셜_로그인을_하면_토큰들과_새_회원인지_여부를_응답한다() throws Exception {
+    void 소셜_로그인_성공_시_200_OK와_토큰을_응답한다() throws Exception {
         // given
         given(authService.login(AuthProvider.KAKAO, ID_TOKEN))
                 .willReturn(new LoginResponse(ACCESS_TOKEN, 1_800, REFRESH_TOKEN, 2_592_000, true));
 
         // when & then
-        requestSocialLogin("kakao", REQUEST_BODY)
+        requestSocialLogin("kakao", LOGIN_REQUEST_BODY)
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.accessToken").value(ACCESS_TOKEN))
                 .andExpect(jsonPath("$.data.refreshToken").value(REFRESH_TOKEN))
                 .andExpect(jsonPath("$.data.isNewMember").value(true))
-                .andDo(document("auth-social-login", resource(socialLoginParameters()
+                .andDo(document("auth-social-login", resource(socialLoginDocs()
                         .responseFields(
                                 fieldWithPath("status").type(JsonFieldType.NUMBER).description("HTTP 상태 코드"),
                                 fieldWithPath("code").type(JsonFieldType.STRING).description("응답 코드"),
@@ -75,21 +82,42 @@ class AuthControllerTest {
     }
 
     @Test
-    void 지원하지_않는_로그인_방식이면_400을_응답하고_로그인하지_않는다() throws Exception {
+    void 로그아웃_성공_시_200_OK와_null_data를_응답한다() throws Exception {
         // when & then
-        requestSocialLogin("naver", REQUEST_BODY)
+        requestLogout(LOGOUT_REQUEST_BODY)
+                .andExpectAll(
+                        status().isOk(),
+                        jsonPath("$.code").value("SUCCESS"),
+                        jsonPath("$.data").value(nullValue())
+                )
+                .andDo(document("auth-logout", resource(logoutDocs()
+                        .responseFields(
+                                fieldWithPath("status").type(JsonFieldType.NUMBER).description("HTTP 상태 코드"),
+                                fieldWithPath("code").type(JsonFieldType.STRING).description("응답 코드"),
+                                fieldWithPath("message").type(JsonFieldType.STRING).description("응답 메시지"),
+                                fieldWithPath("data").type(JsonFieldType.NULL).description("돌려줄 값이 없어 항상 null")
+                        ).build()))
+                );
+
+        then(logoutService).should().logout(REFRESH_TOKEN);
+    }
+
+    @Test
+    void 지원하지_않는_소셜_로그인_방식_요청_시_400_BAD_REQUEST를_응답한다() throws Exception {
+        // when & then
+        requestSocialLogin("naver", LOGIN_REQUEST_BODY)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("COMMON_400_1"))
                 .andExpect(jsonPath("$.errors[0].field").value("provider"))
-                .andDo(document("auth-social-login-invalid-provider", resource(socialLoginParameters()
-                        .responseFields(failureFieldsWithErrors())
+                .andDo(document("auth-social-login-invalid-provider", resource(socialLoginDocs()
+                        .responseFields(failureResponseFieldsWithErrors())
                         .build())));
 
         then(authService).shouldHaveNoInteractions();
     }
 
     @Test
-    void ID_토큰이_비어_있으면_400을_응답하고_로그인하지_않는다() throws Exception {
+    void 공백인_ID_토큰으로_로그인_요청_시_400_BAD_REQUEST를_응답한다() throws Exception {
         // given
         String blankIdTokenBody = """
                 {"idToken": " "}""";
@@ -99,41 +127,67 @@ class AuthControllerTest {
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("COMMON_400_1"))
                 .andExpect(jsonPath("$.errors[0].field").value("idToken"))
-                .andDo(document("auth-social-login-blank-id-token", resource(socialLoginParameters()
-                        .responseFields(failureFieldsWithErrors())
+                .andDo(document("auth-social-login-blank-id-token", resource(socialLoginDocs()
+                        .responseFields(failureResponseFieldsWithErrors())
                         .build())));
 
         then(authService).shouldHaveNoInteractions();
     }
 
     @Test
-    void ID_토큰_검증에_실패하면_401을_응답한다() throws Exception {
+    void ID_토큰_검증_실패_시_401_UNAUTHORIZED를_응답한다() throws Exception {
         // given
         given(authService.login(AuthProvider.KAKAO, ID_TOKEN))
                 .willThrow(new BusinessException(AuthErrorCode.INVALID_SOCIAL_ID_TOKEN));
 
         // when & then
-        requestSocialLogin("kakao", REQUEST_BODY)
+        requestSocialLogin("kakao", LOGIN_REQUEST_BODY)
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("AUTH_401_1"))
-                .andDo(document("auth-social-login-invalid-token", resource(socialLoginParameters()
-                        .responseFields(failureFields())
+                .andDo(document("auth-social-login-invalid-token", resource(socialLoginDocs()
+                        .responseFields(failureResponseFields())
                         .build())));
     }
 
     @Test
-    void 소셜_인증_제공자의_공개_키를_가져오지_못하면_503을_응답한다() throws Exception {
+    void 소셜_인증_제공자의_공개키_조회_실패_시_503_SERVICE_UNAVAILABLE을_응답한다() throws Exception {
         // given
         given(authService.login(AuthProvider.KAKAO, ID_TOKEN))
                 .willThrow(new BusinessException(AuthErrorCode.SOCIAL_PROVIDER_UNAVAILABLE));
 
         // when & then
-        requestSocialLogin("kakao", REQUEST_BODY)
+        requestSocialLogin("kakao", LOGIN_REQUEST_BODY)
                 .andExpect(status().isServiceUnavailable())
                 .andExpect(jsonPath("$.code").value("AUTH_503_1"))
-                .andDo(document("auth-social-login-provider-unavailable", resource(socialLoginParameters()
-                        .responseFields(failureFields())
+                .andDo(document("auth-social-login-provider-unavailable", resource(socialLoginDocs()
+                        .responseFields(failureResponseFields())
                         .build())));
+    }
+
+    @Test
+    void 공백인_Refresh_Token으로_로그아웃_요청_시_400_BAD_REQUEST를_응답한다() throws Exception {
+        // given
+        String blankRefreshTokenBody = """
+                {"refreshToken": " "}""";
+
+        // when & then
+        requestLogout(blankRefreshTokenBody)
+                .andExpectAll(
+                        status().isBadRequest(),
+                        jsonPath("$.code").value("COMMON_400_1"),
+                        jsonPath("$.errors[0].field").value("refreshToken")
+                ).andDo(document("auth-logout-blank-refresh-token", resource(logoutDocs()
+                        .responseFields(failureResponseFieldsWithErrors())
+                        .build()))
+                );
+
+        then(logoutService).shouldHaveNoInteractions();
+    }
+
+    private ResultActions requestLogout(String body) throws Exception {
+        return mockMvc.perform(post(LOGOUT_PATH)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(body));
     }
 
     private ResultActions requestSocialLogin(String provider, String body) throws Exception {
@@ -143,7 +197,7 @@ class AuthControllerTest {
     }
 
     // 성공, 실패 문서가 Swagger에서 하나의 API로 합쳐지도록 태그, 요약, 설명을 함께 쓴다
-    private static ResourceSnippetParametersBuilder socialLoginParameters() {
+    private static ResourceSnippetParametersBuilder socialLoginDocs() {
         return ResourceSnippetParameters.builder()
                 .tag("인증")
                 .summary("소셜 로그인")
@@ -163,7 +217,22 @@ class AuthControllerTest {
                         .description("카카오, 구글 SDK에서 받은 ID 토큰"));
     }
 
-    private static List<FieldDescriptor> failureFields() {
+    private static ResourceSnippetParametersBuilder logoutDocs() {
+        return ResourceSnippetParameters.builder()
+                .tag("인증")
+                .summary("로그아웃")
+                .description("""
+                        로그인 또는 재발급 때 받은 Refresh Token을 폐기합니다. Access Token 없이 호출합니다.
+                        이미 폐기됐거나 없는 토큰이어도 200으로 응답하므로, 같은 요청을 다시 보내도 결과가 같습니다.
+                        Access Token은 서버에 저장하지 않아 만료될 때까지 유효하므로, 앱에서 바로 지워야 합니다.
+
+                        - 빈 Refresh Token: `COMMON_400_1`
+                        """)
+                .requestFields(fieldWithPath("refreshToken").type(JsonFieldType.STRING)
+                        .description("로그인 또는 재발급 때 받은 Refresh Token"));
+    }
+
+    private static List<FieldDescriptor> failureResponseFields() {
         return List.of(
                 fieldWithPath("status").type(JsonFieldType.NUMBER).description("HTTP 상태 코드"),
                 fieldWithPath("code").type(JsonFieldType.STRING).description("에러 코드"),
@@ -171,9 +240,9 @@ class AuthControllerTest {
                 fieldWithPath("data").type(JsonFieldType.NULL).description("실패 응답은 항상 null"));
     }
 
-    private static List<FieldDescriptor> failureFieldsWithErrors() {
-        List<FieldDescriptor> fields = new ArrayList<>(failureFields());
-        fields.add(fieldWithPath("errors[].field").type(JsonFieldType.STRING).description("잘못된 입력 이름"));
+    private static List<FieldDescriptor> failureResponseFieldsWithErrors() {
+        List<FieldDescriptor> fields = new ArrayList<>(failureResponseFields());
+        fields.add(fieldWithPath("errors[].field").type(JsonFieldType.STRING).description("잘못된 필드명"));
         fields.add(fieldWithPath("errors[].reason").type(JsonFieldType.STRING).description("잘못된 이유"));
         return fields;
     }

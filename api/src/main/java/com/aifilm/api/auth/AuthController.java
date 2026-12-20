@@ -1,6 +1,7 @@
 package com.aifilm.api.auth;
 
 import com.aifilm.api.auth.dto.LoginResponse;
+import com.aifilm.api.auth.dto.LogoutRequest;
 import com.aifilm.api.auth.dto.SocialLoginRequest;
 import com.aifilm.api.response.ApiResponse;
 import com.aifilm.domain.member.AuthProvider;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
+    private final LogoutService logoutService;
 
     @PostMapping("/api/v1/auth/oauth/{provider}")
     public ApiResponse<LoginResponse> login(
@@ -23,5 +25,12 @@ public class AuthController {
             @RequestBody @Valid SocialLoginRequest request
     ) {
         return ApiResponse.success(authService.login(provider, request.idToken()));
+    }
+
+    // 공통응답(ApiResponse)으로 응답을 통일하기 위해 204 대신 200으로 응답한다.
+    @PostMapping("/api/v1/auth/logout")
+    public ApiResponse<Void> logout(@RequestBody @Valid LogoutRequest request) {
+        logoutService.logout(request.refreshToken());
+        return ApiResponse.success(null);
     }
 }
