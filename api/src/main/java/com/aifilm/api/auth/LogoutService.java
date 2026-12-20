@@ -16,7 +16,7 @@ public class LogoutService {
 
     @Transactional
     public void logout(String rawRefreshToken) {
-        String tokenHash = RefreshTokenIssuer.hash(rawRefreshToken);
+        String tokenHash = RefreshTokenHasher.hash(rawRefreshToken);
         refreshTokenRepository.revokeByTokenHash(tokenHash, LocalDateTime.now(clock));
     }
 }

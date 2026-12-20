@@ -36,7 +36,7 @@ public class LogoutServiceTest {
         logoutService.logout(REFRESH_TOKEN);
 
         // then
-        String tokenHash = RefreshTokenIssuer.hash(REFRESH_TOKEN);
+        String tokenHash = RefreshTokenHasher.hash(REFRESH_TOKEN);
         then(refreshTokenRepository).should().revokeByTokenHash(tokenHash, FIXED_TIME);
     }
 }
