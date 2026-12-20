@@ -13,7 +13,6 @@ import com.aifilm.infra.support.RepositoryTest;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -41,8 +40,7 @@ class HomeBannerRepositoryTest {
     }
 
     @Test
-    @DisplayName("배너를 저장하면 ID와 생성 시각이 채워지고 기본 미리보기 구간으로 저장된다")
-    void savesBannerWithDefaults() {
+    void 배너_저장_시_기본_미리보기_구간과_생성_및_수정_시각이_기록된다() {
         HomeBanner saved = homeBannerRepository.save(HomeBanner.builder().movieId(movieId).displayOrder(1).build());
         // 1차 캐시가 아니라 DB에서 다시 읽어 오도록 비운다
         entityManager.flush();
@@ -60,8 +58,7 @@ class HomeBannerRepositoryTest {
     }
 
     @Test
-    @DisplayName("같은 영화로 배너를 두 개 만들 수 없다")
-    void rejectsSecondBannerForSameMovie() {
+    void 같은_영화의_배너를_중복_저장하면_실패한다() {
         homeBannerRepository.save(HomeBanner.builder().movieId(movieId).displayOrder(1).build());
         entityManager.flush();
 
@@ -72,8 +69,7 @@ class HomeBannerRepositoryTest {
     }
 
     @Test
-    @DisplayName("없는 영화로는 배너를 만들 수 없다")
-    void rejectsUnknownMovie() {
+    void 존재하지_않는_영화의_배너를_저장하면_실패한다() {
         assertThatThrownBy(() -> {
             homeBannerRepository.save(HomeBanner.builder().movieId(999_999L).displayOrder(1).build());
             entityManager.flush();
@@ -88,8 +84,7 @@ class HomeBannerRepositoryTest {
             "1, 0, 0, 2026-10-01T00:00, 2026-10-31T00:00, ck_home_banner_movie_preview_duration_seconds",
             "1, 0, 10, 2026-10-31T00:00, 2026-10-31T00:00, ck_home_banner_movie_period"
     })
-    @DisplayName("SQL로 직접 넣어도 잘못된 노출 순서·미리보기 구간·노출 기간은 DB CHECK에 막힌다")
-    void rejectsInvalidBannerInsertedBySql(int displayOrder, int startSeconds, int previewDurationSeconds,
+    void 배너_설정이_유효하지_않으면_DB의_CHECK_제약_조건으로_저장에_실패한다(int displayOrder, int startSeconds, int previewDurationSeconds,
             LocalDateTime startsAt, LocalDateTime endsAt, String constraintName) {
         assertThatThrownBy(() -> entityManager.getEntityManager()
                 .createNativeQuery("""
@@ -109,8 +104,7 @@ class HomeBannerRepositoryTest {
     }
 
     @Test
-    @DisplayName("노출 중인 배너만 노출 순서대로, 순서가 같으면 먼저 만든 배너부터 조회한다")
-    void findsVisibleBannersInDisplayOrder() {
+    void 노출_중인_배너를_노출_순으로_조회하고_동순위에서는_먼저_생성한_배너가_앞선다() {
         Long second = saveBanner(banner(saveMovie("order-2"), 2));
         // 노출 시작 시각은 포함한다
         Long first = saveBanner(banner(saveMovie("order-1"), 1).startsAt(NOW).endsAt(NOW.plusDays(1)));
@@ -134,8 +128,7 @@ class HomeBannerRepositoryTest {
     }
 
     @Test
-    @DisplayName("배너에는 영화의 제목, 짧은 소개, 썸네일, 영상 ID와 미리보기 구간이 담긴다")
-    void mapsBannerWithMovie() {
+    void 배너_조회_시_영화_정보와_미리보기_구간을_함께_반환한다() {
         saveBanner(banner(movieId, 1).startSeconds(20).previewDurationSeconds(15));
 
         VisibleHomeBanner banner = homeBannerRepository.findVisible(NOW).getFirst();

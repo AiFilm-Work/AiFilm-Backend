@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.LocalDateTime;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -21,8 +20,7 @@ class HomeBannerTest {
     }
 
     @Test
-    @DisplayName("미리보기 구간과 활성 여부를 주지 않으면 0초부터 10초, 활성 상태로 만들어진다")
-    void usesDefaultPreviewAndActive() {
+    void 기본_배너는_활성_상태이며_처음_10초를_미리보기로_사용한다() {
         HomeBanner banner = validBanner().build();
 
         assertThat(banner.getStartSeconds()).isZero();
@@ -33,8 +31,7 @@ class HomeBannerTest {
     }
 
     @Test
-    @DisplayName("값을 주면 기본값 대신 그 값으로 만들어진다")
-    void usesGivenValues() {
+    void 배너_생성_시_지정한_미리보기_구간과_활성_여부_및_노출_기간이_적용된다() {
         HomeBanner banner = validBanner()
                 .startSeconds(20)
                 .previewDurationSeconds(15)
@@ -51,38 +48,33 @@ class HomeBannerTest {
     }
 
     @Test
-    @DisplayName("영화 ID가 없으면 만들 수 없다")
-    void rejectsMissingMovieId() {
+    void 영화_ID가_없으면_배너_생성에_실패한다() {
         assertThatThrownBy(() -> validBanner().movieId(null).build())
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {0, -1})
-    @DisplayName("노출 순서가 1보다 작으면 만들 수 없다")
-    void rejectsDisplayOrderBelowOne(int displayOrder) {
+    void 노출_순서가_1보다_작으면_배너_생성에_실패한다(int displayOrder) {
         assertThatThrownBy(() -> validBanner().displayOrder(displayOrder).build())
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("미리보기 시작 위치가 음수면 만들 수 없다")
-    void rejectsNegativeStartSeconds() {
+    void 미리보기_시작_위치가_음수이면_배너_생성에_실패한다() {
         assertThatThrownBy(() -> validBanner().startSeconds(-1).build())
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @ParameterizedTest
     @ValueSource(ints = {0, -1})
-    @DisplayName("미리보기 길이가 0초 이하면 만들 수 없다")
-    void rejectsNonPositivePreviewDuration(int previewDurationSeconds) {
+    void 미리보기_길이가_0초_이하이면_배너_생성에_실패한다(int previewDurationSeconds) {
         assertThatThrownBy(() -> validBanner().previewDurationSeconds(previewDurationSeconds).build())
                 .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
-    @DisplayName("노출 종료 시각이 시작 시각과 같거나 앞이면 만들 수 없다")
-    void rejectsEndNotAfterStart() {
+    void 노출_종료_시각이_시작_시각보다_늦지_않으면_배너_생성에_실패한다() {
         assertThatThrownBy(() -> validBanner().startsAt(OCT_31).endsAt(OCT_31).build())
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> validBanner().startsAt(OCT_31).endsAt(OCT_1).build())
@@ -90,8 +82,7 @@ class HomeBannerTest {
     }
 
     @Test
-    @DisplayName("노출 기간은 시작이나 종료 한쪽만 정할 수 있다")
-    void allowsOpenEndedPeriod() {
+    void 배너_노출_시작이나_종료_시각만_지정해도_생성할_수_있다() {
         assertThat(validBanner().startsAt(OCT_1).build().getEndsAt()).isNull();
         assertThat(validBanner().endsAt(OCT_31).build().getStartsAt()).isNull();
     }

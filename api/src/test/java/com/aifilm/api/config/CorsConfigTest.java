@@ -6,7 +6,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -26,8 +25,7 @@ class CorsConfigTest {
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("허용한 출처의 사전 요청에는 허용 출처와 메서드를 응답한다")
-    void preflightFromAllowedOrigin() throws Exception {
+    void 허용된_출처의_사전_요청_시_허용_출처와_메서드를_응답한다() throws Exception {
         mockMvc.perform(options("/test/cors")
                         .header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN)
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST")
@@ -40,8 +38,7 @@ class CorsConfigTest {
     }
 
     @Test
-    @DisplayName("목록의 다른 출처도 앞뒤 공백 없이 허용된다")
-    void preflightFromSecondOrigin() throws Exception {
+    void 목록에서_공백_뒤에_오는_출처의_사전_요청도_허용한다() throws Exception {
         mockMvc.perform(options("/test/cors")
                         .header(HttpHeaders.ORIGIN, "http://localhost:3000")
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
@@ -51,8 +48,7 @@ class CorsConfigTest {
     }
 
     @Test
-    @DisplayName("허용하지 않은 출처의 사전 요청은 403으로 거절한다")
-    void preflightFromUnknownOrigin() throws Exception {
+    void 허용되지_않은_출처의_사전_요청_시_403_FORBIDDEN을_응답한다() throws Exception {
         mockMvc.perform(options("/test/cors")
                         .header(HttpHeaders.ORIGIN, "https://evil.example")
                         .header(HttpHeaders.ACCESS_CONTROL_REQUEST_METHOD, "POST"))
@@ -62,8 +58,7 @@ class CorsConfigTest {
     }
 
     @Test
-    @DisplayName("허용한 출처의 실제 요청에도 허용 출처 헤더가 붙는다")
-    void actualRequestFromAllowedOrigin() throws Exception {
+    void 허용된_출처의_GET_요청_시_허용_출처_헤더를_응답한다() throws Exception {
         mockMvc.perform(get("/test/cors").header(HttpHeaders.ORIGIN, ALLOWED_ORIGIN))
                 .andExpectAll(
                         status().isOk(),
@@ -71,8 +66,7 @@ class CorsConfigTest {
     }
 
     @Test
-    @DisplayName("Origin이 없는 요청(같은 출처, 앱)은 CORS 헤더 없이 그대로 처리한다")
-    void requestWithoutOrigin() throws Exception {
+    void Origin_헤더가_없으면_허용_출처_헤더_없이_200_OK를_응답한다() throws Exception {
         mockMvc.perform(get("/test/cors"))
                 .andExpectAll(
                         status().isOk(),

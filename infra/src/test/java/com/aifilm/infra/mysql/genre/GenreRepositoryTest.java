@@ -10,7 +10,6 @@ import com.aifilm.infra.support.MovieFixture;
 import com.aifilm.infra.support.RepositoryTest;
 import java.time.LocalDateTime;
 import java.util.List;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
@@ -29,8 +28,7 @@ class GenreRepositoryTest {
     private TestEntityManager entityManager;
 
     @Test
-    @DisplayName("migration으로 넣은 장르 기준 데이터를 ID 순으로 조회한다")
-    void findsSeededGenresInIdOrder() {
+    void 기본_장르를_ID_순으로_조회한다() {
         List<Genre> genres = genreRepository.findAllOrderById();
 
         assertThat(genres).extracting(Genre::getId, Genre::getName)
@@ -45,8 +43,7 @@ class GenreRepositoryTest {
     }
 
     @Test
-    @DisplayName("새 장르는 기준 데이터 다음 ID로 저장된다")
-    void savesNewGenreAfterSeedIds() {
+    void 새_장르는_기본_장르보다_큰_ID로_저장된다() {
         Genre saved = genreRepository.save(new Genre("다큐멘터리", null));
 
         assertThat(saved.getId()).isGreaterThan(7L);
@@ -54,8 +51,7 @@ class GenreRepositoryTest {
     }
 
     @Test
-    @DisplayName("여러 영화의 장르 이름을 영화 ID, 장르 ID 순서로 한 번에 조회한다")
-    void findsGenresOfMovies() {
+    void 여러_영화의_장르를_영화_ID와_장르_ID_순으로_조회한다() {
         Long first = entityManager.persistAndFlush(MovieFixture.movie("genre-1", APPROVED_AT, 3L, 1L)).getId();
         Long second = entityManager.persistAndFlush(MovieFixture.movie("genre-2", APPROVED_AT, 2L)).getId();
         entityManager.persistAndFlush(MovieFixture.movie("genre-not-requested", APPROVED_AT, 4L));
@@ -68,8 +64,7 @@ class GenreRepositoryTest {
     }
 
     @Test
-    @DisplayName("영화 ID 목록이 비어 있으면 조회하지 않고 빈 목록을 돌려준다")
-    void returnsEmptyForNoMovieIds() {
+    void 영화_ID_목록이_비어_있으면_빈_목록을_반환한다() {
         assertThat(genreRepository.findByMovieIds(List.of())).isEmpty();
     }
 

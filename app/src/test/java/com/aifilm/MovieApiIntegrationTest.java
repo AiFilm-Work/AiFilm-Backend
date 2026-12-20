@@ -20,7 +20,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -66,8 +65,7 @@ class MovieApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("영화 상세는 장르, 통계와 함께 시각을 초까지 응답한다")
-    void getsMovieDetail() throws Exception {
+    void 영화_상세_조회_성공_시_200_OK와_장르_통계_초_단위_시각을_응답한다() throws Exception {
         long movieId = insertMovie("detail", "ACTIVE", "AVAILABLE", 1L, 3L);
 
         mockMvc.perform(get(MOVIE, movieId))
@@ -87,8 +85,8 @@ class MovieApiIntegrationTest {
 
     @ParameterizedTest
     @CsvSource({"HIDDEN, AVAILABLE", "ACTIVE, UNAVAILABLE"})
-    @DisplayName("숨김 처리됐거나 재생할 수 없는 영화는 404와 MOVIE_404_2로 응답한다")
-    void respondsUnavailable(String screeningStatus, String availabilityStatus) throws Exception {
+    void 숨김_또는_재생_불가_영화_조회_시_404_NOT_FOUND와_MOVIE_404_2를_응답한다(String screeningStatus,
+            String availabilityStatus) throws Exception {
         long movieId = insertMovie("unavailable", screeningStatus, availabilityStatus, 1L);
 
         mockMvc.perform(get(MOVIE, movieId))
@@ -96,15 +94,13 @@ class MovieApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("없는 영화는 404와 MOVIE_404_1로 응답한다")
-    void respondsNotFound() throws Exception {
+    void 존재하지_않는_영화_조회_시_404_NOT_FOUND와_MOVIE_404_1을_응답한다() throws Exception {
         mockMvc.perform(get(MOVIE, Long.MAX_VALUE))
                 .andExpectAll(status().isNotFound(), jsonPath("$.code").value("MOVIE_404_1"));
     }
 
     @Test
-    @DisplayName("영화 상세 조회 한 번에 나가는 SELECT는 영화 1번, 장르 1번이다")
-    void selectsMovieAndGenresOnce() throws Exception {
+    void 영화_상세_조회_시_SELECT는_2회_실행된다() throws Exception {
         long movieId = insertMovie("select-count", "ACTIVE", "AVAILABLE", 1L, 3L, 5L);
 
         long selects = new SelectCounter(dataSource)

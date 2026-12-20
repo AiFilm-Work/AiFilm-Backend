@@ -8,7 +8,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -32,8 +31,7 @@ class SwaggerUiConfigTest {
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("/swagger-ui.html에서 Swagger UI 페이지를 연다")
-    void swaggerUiPage() throws Exception {
+    void Swagger_UI_페이지_요청_시_스크립트_경로가_포함된_HTML을_응답한다() throws Exception {
         String page = mockMvc.perform(get("/swagger-ui.html"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.TEXT_HTML))
@@ -45,8 +43,7 @@ class SwaggerUiConfigTest {
     }
 
     @Test
-    @DisplayName("화면 리소스를 /static/swagger-ui/ 경로로 제공한다")
-    void swaggerUiResources() throws Exception {
+    void Swagger_UI_정적_리소스_요청_시_200_OK를_응답한다() throws Exception {
         mockMvc.perform(get("/static/swagger-ui/swagger-ui-bundle.js"))
                 .andExpect(status().isOk());
         mockMvc.perform(get("/static/swagger-ui/swagger-ui.css"))
@@ -54,8 +51,7 @@ class SwaggerUiConfigTest {
     }
 
     @Test
-    @DisplayName("Swagger UI가 빌드 때 생성된 스펙을 읽도록 설정되어 있다")
-    void swaggerUiReadsGeneratedSpec() throws Exception {
+    void Swagger_UI는_생성된_OpenAPI_명세_경로를_사용한다() throws Exception {
         String initializer = mockMvc.perform(get("/static/swagger-ui/swagger-initializer.js"))
                 .andExpect(status().isOk())
                 .andReturn()
@@ -66,8 +62,7 @@ class SwaggerUiConfigTest {
     }
 
     @Test
-    @DisplayName("Swagger UI 파일은 매번 서버에 확인하도록 no-cache와 ETag로 내려가고, 고정된 Last-Modified는 보내지 않는다")
-    void swaggerUiFilesAreRevalidated() throws Exception {
+    void Swagger_UI_파일_응답에_no_cache와_ETag를_포함하고_Last_Modified는_제외한다() throws Exception {
         for (String path : new String[]{"/swagger-ui.html", INITIALIZER}) {
             mockMvc.perform(get(path))
                     .andExpect(status().isOk())
@@ -78,8 +73,7 @@ class SwaggerUiConfigTest {
     }
 
     @Test
-    @DisplayName("ETag는 파일 내용의 해시라서, 배포로 내용이 바뀌면 ETag도 바뀐다")
-    void etagIsContentHash() throws Exception {
+    void ETag는_파일_내용의_해시와_일치한다() throws Exception {
         String expected;
         try (InputStream content = new ClassPathResource("static/swagger-ui/swagger-initializer.js").getInputStream()) {
             expected = "\"" + DigestUtils.md5DigestAsHex(content) + "\"";
@@ -90,8 +84,7 @@ class SwaggerUiConfigTest {
     }
 
     @Test
-    @DisplayName("브라우저가 가진 ETag와 내용이 같으면 파일을 다시 보내지 않고 304로 응답한다")
-    void notModifiedWhenEtagMatches() throws Exception {
+    void ETag_일치_시_304_NOT_MODIFIED를_응답한다() throws Exception {
         String etag = mockMvc.perform(get(INITIALIZER))
                 .andReturn()
                 .getResponse()
@@ -102,8 +95,7 @@ class SwaggerUiConfigTest {
     }
 
     @Test
-    @DisplayName("If-Modified-Since만으로는 304를 주지 않는다")
-    void ignoresIfModifiedSince() throws Exception {
+    void If_Modified_Since만_전달하면_200_OK를_응답한다() throws Exception {
         // 테스트에서는 파일 시각이 실제 시각이라, 먼 미래 시각을 보내 '그 뒤로 바뀌지 않았다'는 조건을 만든다.
         // 수정 전에는 이 요청이 304였다.
         mockMvc.perform(get(INITIALIZER).header(HttpHeaders.IF_MODIFIED_SINCE, "Fri, 31 Dec 2100 00:00:00 GMT"))

@@ -10,7 +10,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -29,16 +28,14 @@ class GlobalExceptionHandlerTest {
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("BusinessException은 담긴 ErrorReason의 상태, 코드, 메시지로 응답한다")
-    void businessException() throws Exception {
+    void BusinessException_발생_시_ErrorReason의_상태_코드_메시지를_응답한다() throws Exception {
         mockMvc.perform(get("/test/exceptions/business"))
                 .andExpectAll(failResponse(409, "TEST_409_1"))
                 .andExpect(jsonPath("$.message").value("테스트 리소스가 이미 존재합니다."));
     }
 
     @Test
-    @DisplayName("처리하지 못한 예외는 500으로 응답하고 내부 메시지를 노출하지 않는다")
-    void unexpectedException() throws Exception {
+    void 예상하지_못한_예외_발생_시_내부_정보를_숨기고_500_INTERNAL_SERVER_ERROR를_응답한다() throws Exception {
         String body = mockMvc.perform(get("/test/exceptions/unexpected"))
                 .andExpectAll(failResponse(500, "COMMON_500_1"))
                 .andExpect(jsonPath("$.message").value("서버 내부 오류가 발생했습니다."))
@@ -50,23 +47,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("없는 경로를 요청하면 404 공통 응답을 반환한다")
-    void noResourceFound() throws Exception {
+    void 존재하지_않는_경로_요청_시_404_NOT_FOUND를_응답한다() throws Exception {
         mockMvc.perform(get("/test/exceptions/none"))
                 .andExpectAll(failResponse(404, "COMMON_404_1"));
     }
 
     @Test
-    @DisplayName("지원하지 않는 메서드로 요청하면 405 공통 응답과 함께 Allow 헤더를 유지한다")
-    void methodNotAllowed() throws Exception {
+    void 지원하지_않는_HTTP_메서드로_요청_시_405_METHOD_NOT_ALLOWED와_Allow_헤더를_응답한다() throws Exception {
         mockMvc.perform(post("/test/exceptions/business"))
                 .andExpectAll(failResponse(405, "COMMON_405_1"))
                 .andExpect(header().string(HttpHeaders.ALLOW, containsString("GET")));
     }
 
     @Test
-    @DisplayName("지원하지 않는 Content-Type으로 요청하면 415 공통 응답을 반환한다")
-    void unsupportedMediaType() throws Exception {
+    void 지원하지_않는_Content_Type으로_요청_시_415_UNSUPPORTED_MEDIA_TYPE을_응답한다() throws Exception {
         mockMvc.perform(post("/test/exceptions/json")
                         .contentType(MediaType.TEXT_PLAIN)
                         .content("aifilm"))
@@ -74,8 +68,7 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("요청 본문 @Valid 검증에 실패하면 400과 필드별 오류를 반환한다")
-    void methodArgumentNotValid() throws Exception {
+    void 요청_본문_검증_실패_시_400_BAD_REQUEST와_필드별_오류를_응답한다() throws Exception {
         mockMvc.perform(post("/test/exceptions/body")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\"}"))
@@ -86,8 +79,7 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("경로 변수 제약 조건을 위반하면 400과 파라미터 이름이 담긴 오류를 반환한다")
-    void handlerMethodValidation() throws Exception {
+    void 경로_변수_검증_실패_시_400_BAD_REQUEST와_해당_변수의_오류를_응답한다() throws Exception {
         mockMvc.perform(get("/test/exceptions/path/{id}", 0))
                 .andExpectAll(validationFailResponse("COMMON_400_1"))
                 .andExpect(jsonPath("$.errors[0].field").value("id"))
@@ -95,15 +87,13 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("반환값 검증에 실패하면 서버 오류로 보고 500을 반환하며 필드 오류는 담지 않는다")
-    void returnValueValidation() throws Exception {
+    void 반환값_검증_실패_시_필드_오류_없이_500_INTERNAL_SERVER_ERROR를_응답한다() throws Exception {
         mockMvc.perform(get("/test/exceptions/return-value"))
                 .andExpectAll(failResponse(500, "COMMON_500_1"));
     }
 
     @Test
-    @DisplayName("필수 파라미터가 없으면 400과 누락된 파라미터 오류를 반환한다")
-    void missingRequestParameter() throws Exception {
+    void 필수_파라미터_누락_시_400_BAD_REQUEST와_누락된_파라미터명을_응답한다() throws Exception {
         mockMvc.perform(get("/test/exceptions/param"))
                 .andExpectAll(validationFailResponse("COMMON_400_1"))
                 .andExpect(jsonPath("$.errors[0].field").value("count"))
@@ -111,8 +101,7 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("파라미터 타입이 맞지 않으면 400을 반환하고 보낸 값은 응답에 담지 않는다")
-    void typeMismatch() throws Exception {
+    void 파라미터_타입_불일치_시_입력값을_숨기고_400_BAD_REQUEST를_응답한다() throws Exception {
         String body = mockMvc.perform(get("/test/exceptions/param").param("count", "aifilm-value"))
                 .andExpectAll(validationFailResponse("COMMON_400_1"))
                 .andExpect(jsonPath("$.errors[0].field").value("count"))
@@ -125,8 +114,7 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("요청 본문 JSON을 읽을 수 없으면 400 별도 코드로 응답하고 필드 오류는 담지 않는다")
-    void httpMessageNotReadable() throws Exception {
+    void JSON_파싱_실패_시_400_BAD_REQUEST와_COMMON_400_2를_응답한다() throws Exception {
         mockMvc.perform(post("/test/exceptions/body")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":"))
