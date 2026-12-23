@@ -3,6 +3,8 @@ package com.aifilm.api.auth;
 import com.aifilm.api.auth.dto.LoginResponse;
 import com.aifilm.api.auth.dto.LogoutRequest;
 import com.aifilm.api.auth.dto.SocialLoginRequest;
+import com.aifilm.api.auth.dto.TokenRefreshRequest;
+import com.aifilm.api.auth.dto.TokenRefreshResponse;
 import com.aifilm.api.response.ApiResponse;
 import com.aifilm.domain.member.AuthProvider;
 import jakarta.validation.Valid;
@@ -18,6 +20,8 @@ public class AuthController {
 
     private final AuthService authService;
     private final LogoutService logoutService;
+    private final TokenRefreshService tokenRefreshService;
+
 
     @PostMapping("/api/v1/auth/oauth/{provider}")
     public ApiResponse<LoginResponse> login(
@@ -32,5 +36,10 @@ public class AuthController {
     public ApiResponse<Void> logout(@RequestBody @Valid LogoutRequest request) {
         logoutService.logout(request.refreshToken());
         return ApiResponse.success(null);
+    }
+
+    @PostMapping("/api/v1/auth/refresh")
+    public ApiResponse<TokenRefreshResponse> refreshToken(@RequestBody @Valid TokenRefreshRequest request) {
+        return ApiResponse.success(tokenRefreshService.refreshTokens(request.refreshToken()));
     }
 }

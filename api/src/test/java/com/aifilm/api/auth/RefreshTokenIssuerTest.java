@@ -38,7 +38,6 @@ class RefreshTokenIssuerTest {
 
     @BeforeEach
     void setUp() {
-        // RefreshTokenRepository를 @Mock으로 만든 뒤 RefreshTokenIssuer에 넣어줘야 해서 여기서 만든다.
         refreshTokenIssuer = new RefreshTokenIssuer(refreshTokenRepository, PROPERTIES, FIXED_CLOCK);
     }
 
@@ -90,5 +89,18 @@ class RefreshTokenIssuerTest {
 
         assertThat(savedRefreshTokens.get(0).getLoginSessionId())
                 .isNotEqualTo(savedRefreshTokens.get(1).getLoginSessionId());
+    }
+
+    @Test
+    void 기존_로그인_세션_ID로_발급하면_그_세션_ID를_그대로_쓴다() {
+        // given
+        String loginSessionId = "4f1c2a8e-7b3d-4e9a-9c5f-2d8b6a1e0f37";
+
+        // when
+        refreshTokenIssuer.issueInSession(MEMBER_ID, loginSessionId);
+
+        // then
+        then(refreshTokenRepository).should(times(1)).save(captor.capture());
+        assertThat(captor.getValue().getLoginSessionId()).isEqualTo(loginSessionId);
     }
 }

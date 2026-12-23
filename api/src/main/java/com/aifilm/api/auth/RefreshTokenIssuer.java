@@ -24,10 +24,18 @@ public class RefreshTokenIssuer {
     private final Clock clock;
 
     public String issue(Long memberId) {
+        return createToken(memberId, UUID.randomUUID().toString());
+    }
+
+    public String issueInSession(Long memberId, String loginSessionId) {
+        return createToken(memberId, loginSessionId);
+    }
+
+    private String createToken(Long memberId, String loginSessionId) {
         String rawToken = generateRawToken();
         LocalDateTime expiresAt = LocalDateTime.now(clock).plus(authTokenProperties.refreshTokenTtl());
         refreshTokenRepository.save(
-                RefreshToken.issue(memberId, RefreshTokenHasher.hash(rawToken), UUID.randomUUID().toString(), expiresAt)
+                RefreshToken.issue(memberId, RefreshTokenHasher.hash(rawToken), loginSessionId, expiresAt)
         );
         return rawToken;
     }
