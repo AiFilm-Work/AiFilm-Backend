@@ -7,7 +7,6 @@ import com.aifilm.api.ApiScanMarker;
 import com.aifilm.support.IntegrationTest;
 import com.aifilm.worker.WorkerModuleConfig;
 import com.aifilm.worker.WorkerScanMarker;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,63 +19,55 @@ import org.springframework.test.context.TestPropertySource;
 class AiFilmApplicationModeTest {
 
     @Nested
-    @DisplayName("스위치를 따로 주지 않은 기본 설정")
-    class DefaultSwitches {
+    class 모듈_활성화_여부를_지정하지_않았을_때 {
 
         @Autowired
         private ApplicationContext context;
 
         @Test
-        @DisplayName("application.yml의 기본값으로 API와 Worker가 모두 켜진다")
-        void bothModulesEnabledByDefault() {
+        void 기본값으로_API와_Worker가_모두_활성화된다() {
             assertModule(context, ApiModuleConfig.class, ApiScanMarker.class, true);
             assertModule(context, WorkerModuleConfig.class, WorkerScanMarker.class, true);
         }
     }
 
     @Nested
-    @DisplayName("API와 Worker를 모두 켰을 때")
     @TestPropertySource(properties = {"aifilm.api.enabled=true", "aifilm.worker.enabled=true"})
-    class BothEnabled {
+    class API와_Worker를_모두_활성화했을_때 {
 
         @Autowired
         private ApplicationContext context;
 
         @Test
-        @DisplayName("두 모듈의 빈이 모두 등록된다")
-        void bothModulesEnabled() {
+        void 두_모듈의_빈이_모두_등록된다() {
             assertModule(context, ApiModuleConfig.class, ApiScanMarker.class, true);
             assertModule(context, WorkerModuleConfig.class, WorkerScanMarker.class, true);
         }
     }
 
     @Nested
-    @DisplayName("API만 켰을 때")
     @TestPropertySource(properties = {"aifilm.api.enabled=true", "aifilm.worker.enabled=false"})
-    class ApiOnly {
+    class API만_활성화했을_때 {
 
         @Autowired
         private ApplicationContext context;
 
         @Test
-        @DisplayName("Worker 모듈의 빈이 등록되지 않는다")
-        void workerModuleDisabled() {
+        void API_빈만_등록되고_Worker_빈은_등록되지_않는다() {
             assertModule(context, ApiModuleConfig.class, ApiScanMarker.class, true);
             assertModule(context, WorkerModuleConfig.class, WorkerScanMarker.class, false);
         }
     }
 
     @Nested
-    @DisplayName("Worker만 켰을 때")
     @TestPropertySource(properties = {"aifilm.api.enabled=false", "aifilm.worker.enabled=true"})
-    class WorkerOnly {
+    class Worker만_활성화했을_때 {
 
         @Autowired
         private ApplicationContext context;
 
         @Test
-        @DisplayName("API 모듈의 빈이 등록되지 않는다")
-        void apiModuleDisabled() {
+        void Worker_빈만_등록되고_API_빈은_등록되지_않는다() {
             assertModule(context, ApiModuleConfig.class, ApiScanMarker.class, false);
             assertModule(context, WorkerModuleConfig.class, WorkerScanMarker.class, true);
         }

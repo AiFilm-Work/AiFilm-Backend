@@ -38,7 +38,6 @@ class RefreshTokenIssuerTest {
 
     @BeforeEach
     void setUp() {
-        // RefreshTokenRepository를 @Mock으로 만든 뒤 RefreshTokenIssuer에 넣어줘야 해서 여기서 만든다.
         refreshTokenIssuer = new RefreshTokenIssuer(refreshTokenRepository, PROPERTIES, FIXED_CLOCK);
     }
 
@@ -53,17 +52,6 @@ class RefreshTokenIssuerTest {
     }
 
     @Test
-    void 해시는_SHA_256_해시함수를_통해_정확히_16진수_64자로_만들어진다() {
-        // when
-        String hash = RefreshTokenIssuer.hash("abc");
-
-        // then
-        // 알려진 "abc"의 SHA-256값을 사용해 SHA-256이 제대로 사용됐는지 확인한다.
-        assertThat(hash).isEqualTo("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
-        assertThat(hash).matches("[0-9a-f]{64}");
-    }
-
-    @Test
     void Refresh_Token_원문은_저장하지_않고_SHA_256_해시만_저장한다() {
         // when
         String rawToken = refreshTokenIssuer.issue(MEMBER_ID);
@@ -72,7 +60,7 @@ class RefreshTokenIssuerTest {
         then(refreshTokenRepository).should(times(1)).save(captor.capture());
         assertThat(captor.getValue().getTokenHash())
                 .isNotEqualTo(rawToken)
-                .isEqualTo(RefreshTokenIssuer.hash(rawToken));
+                .isEqualTo(RefreshTokenHasher.hash(rawToken));
     }
 
     @Test
@@ -101,5 +89,18 @@ class RefreshTokenIssuerTest {
 
         assertThat(savedRefreshTokens.get(0).getLoginSessionId())
                 .isNotEqualTo(savedRefreshTokens.get(1).getLoginSessionId());
+    }
+
+    @Test
+    void 기존_로그인_세션_ID로_발급하면_그_세션_ID를_그대로_쓴다() {
+        // given
+        String loginSessionId = "4f1c2a8e-7b3d-4e9a-9c5f-2d8b6a1e0f37";
+
+        // when
+        refreshTokenIssuer.issueInSession(MEMBER_ID, loginSessionId);
+
+        // then
+        then(refreshTokenRepository).should(times(1)).save(captor.capture());
+        assertThat(captor.getValue().getLoginSessionId()).isEqualTo(loginSessionId);
     }
 }

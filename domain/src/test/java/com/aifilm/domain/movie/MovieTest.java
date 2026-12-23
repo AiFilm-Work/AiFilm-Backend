@@ -6,7 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Set;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
@@ -25,8 +24,7 @@ class MovieTest {
     }
 
     @Test
-    @DisplayName("등록한 영화는 노출 가능, 재생 가능 상태로 시작하고 평점과 조회수는 0이다")
-    void startsActiveAndAvailable() {
+    void 새_영화는_노출과_재생이_가능하고_평점과_리뷰_수와_조회수는_0이다() {
         Movie movie = validMovie().build();
 
         assertThat(movie.getScreeningStatus()).isEqualTo(ScreeningStatus.ACTIVE);
@@ -39,8 +37,7 @@ class MovieTest {
 
     @ParameterizedTest
     @ValueSource(ints = {0, -1})
-    @DisplayName("러닝타임이 0초 이하면 만들 수 없다")
-    void rejectsNonPositiveRunningTime(int runningTimeSeconds) {
+    void 러닝타임이_0초_이하이면_영화_생성에_실패한다(int runningTimeSeconds) {
         assertThatThrownBy(() -> validMovie().runningTimeSeconds(runningTimeSeconds).build())
                 .isInstanceOf(IllegalArgumentException.class);
     }
@@ -48,8 +45,7 @@ class MovieTest {
     @ParameterizedTest
     @NullAndEmptySource
     @ValueSource(strings = " ")
-    @DisplayName("썸네일 URL이나 제목이 비어 있으면 만들 수 없다")
-    void rejectsBlankRequiredText(String blank) {
+    void 제목이나_썸네일_URL이_누락되거나_공백이면_영화_생성에_실패한다(String blank) {
         assertThatThrownBy(() -> validMovie().thumbnailUrl(blank).build())
                 .isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> validMovie().title(blank).build())
@@ -57,8 +53,7 @@ class MovieTest {
     }
 
     @Test
-    @DisplayName("승인 시각이 없으면 만들 수 없다")
-    void rejectsMissingApprovedAt() {
+    void 승인_시각이_없으면_영화_생성에_실패한다() {
         assertThatThrownBy(() -> validMovie().approvedAt(null).build())
                 .isInstanceOf(IllegalArgumentException.class);
     }

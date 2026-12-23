@@ -7,7 +7,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.http.HttpServletResponse;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.restdocs.test.autoconfigure.RestDocsMockMvcConfigurationCustomizer;
@@ -30,28 +29,24 @@ class ControllerTestConfigurationTest {
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("REST Docs 자동 설정이 적용된다")
-    void restDocsAutoConfigured() {
+    void REST_Docs_설정_빈이_등록된다() {
         assertThat(context.getBeanNamesForType(MockMvcRestDocumentationConfigurer.class)).isNotEmpty();
     }
 
     @Test
-    @DisplayName("요청/응답 예시를 줄바꿈된 JSON으로 남기는 설정이 등록된다")
-    void prettyPrintConfigured() {
+    void REST_Docs의_JSON_출력_형식_설정_빈이_등록된다() {
         assertThat(context.getBeanNamesForType(RestDocsMockMvcConfigurationCustomizer.class)).isNotEmpty();
     }
 
     @Test
-    @DisplayName("controllers로 지정한 컨트롤러만 슬라이스에 올라간다")
-    void loadsOnlySpecifiedControllers() {
+    void 웹_슬라이스에는_지정한_컨트롤러만_등록된다() {
         assertThat(context.getBeansWithAnnotation(RestController.class).values())
                 .singleElement()
                 .isInstanceOf(TestPingController.class);
     }
 
     @Test
-    @DisplayName("서블릿 필터는 MockMvc 요청에 적용되지 않는다")
-    void servletFiltersAreNotApplied() throws Exception {
+    void MockMvc_요청에_서블릿_필터가_적용되지_않는다() throws Exception {
         mockMvc.perform(get("/test/ping"))
                 .andExpect(status().isOk())
                 .andExpect(header().doesNotExist(FILTER_HEADER));
