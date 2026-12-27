@@ -1,4 +1,4 @@
-package com.aifilm.api.auth;
+package com.aifilm.api.auth.token;
 
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;

@@ -1,4 +1,4 @@
-package com.aifilm.api.auth;
+package com.aifilm.api.security;
 
 import com.aifilm.api.response.ApiResponse;
 import com.aifilm.common.error.ErrorReason;

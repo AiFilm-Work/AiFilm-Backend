@@ -2,7 +2,7 @@ package com.aifilm;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.aifilm.api.auth.AccessTokenIssuer;
+import com.aifilm.api.auth.token.AccessTokenIssuer;
 import com.aifilm.domain.member.MemberRole;
 import com.aifilm.support.IntegrationTest;
 import jakarta.servlet.http.HttpServletRequest;
@@ -38,7 +38,7 @@ class ForwardedHeadersTest {
 
     @Autowired
     private AccessTokenIssuer accessTokenIssuer;
-    
+
     @Autowired
     private ObjectMapper objectMapper;
 

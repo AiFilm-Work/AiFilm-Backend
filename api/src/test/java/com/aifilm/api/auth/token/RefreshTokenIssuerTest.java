@@ -1,4 +1,4 @@
-package com.aifilm.api.auth;
+package com.aifilm.api.auth.token;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.BDDMockito.then;

@@ -1,5 +1,6 @@
-package com.aifilm.api.auth;
+package com.aifilm.api.security;
 
+import com.aifilm.api.auth.token.AccessTokenIssuer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;

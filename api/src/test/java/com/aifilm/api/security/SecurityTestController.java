@@ -1,4 +1,4 @@
-package com.aifilm.api.auth;
+package com.aifilm.api.security;
 
 import java.util.List;
 import java.util.Map;

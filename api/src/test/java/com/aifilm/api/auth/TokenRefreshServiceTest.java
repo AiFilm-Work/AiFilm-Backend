@@ -8,6 +8,10 @@ import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.never;
 
 import com.aifilm.api.auth.dto.TokenRefreshResponse;
+import com.aifilm.api.auth.token.AccessTokenIssuer;
+import com.aifilm.api.auth.token.AuthTokenProperties;
+import com.aifilm.api.auth.token.RefreshTokenHasher;
+import com.aifilm.api.auth.token.RefreshTokenIssuer;
 import com.aifilm.common.error.BusinessException;
 import com.aifilm.domain.auth.AuthErrorCode;
 import com.aifilm.domain.auth.RefreshToken;

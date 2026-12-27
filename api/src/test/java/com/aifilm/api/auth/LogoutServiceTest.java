@@ -2,6 +2,7 @@ package com.aifilm.api.auth;
 
 import static org.mockito.BDDMockito.then;
 
+import com.aifilm.api.auth.token.RefreshTokenHasher;
 import com.aifilm.domain.auth.RefreshTokenRepository;
 import java.time.Clock;
 import java.time.LocalDateTime;

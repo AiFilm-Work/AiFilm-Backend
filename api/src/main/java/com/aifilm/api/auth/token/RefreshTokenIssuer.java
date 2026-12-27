@@ -1,4 +1,4 @@
-package com.aifilm.api.auth;
+package com.aifilm.api.auth.token;
 
 import com.aifilm.domain.auth.RefreshToken;
 import com.aifilm.domain.auth.RefreshTokenRepository;

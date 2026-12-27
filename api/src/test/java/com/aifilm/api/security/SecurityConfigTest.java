@@ -1,4 +1,4 @@
-package com.aifilm.api.auth;
+package com.aifilm.api.security;
 
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.nullValue;
@@ -9,6 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import com.aifilm.api.auth.token.AccessTokenIssuer;
+import com.aifilm.api.auth.token.AuthTokenConfig;
 import com.aifilm.domain.auth.AuthErrorCode;
 import java.time.Duration;
 import java.time.Instant;

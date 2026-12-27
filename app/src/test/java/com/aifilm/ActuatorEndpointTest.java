@@ -4,7 +4,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import com.aifilm.api.auth.AccessTokenIssuer;
+import com.aifilm.api.auth.token.AccessTokenIssuer;
 import com.aifilm.domain.member.MemberRole;
 import com.aifilm.support.IntegrationTest;
 import org.junit.jupiter.api.Nested;

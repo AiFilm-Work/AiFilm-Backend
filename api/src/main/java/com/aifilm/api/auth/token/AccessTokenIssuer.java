@@ -1,4 +1,4 @@
-package com.aifilm.api.auth;
+package com.aifilm.api.auth.token;
 
 import com.aifilm.domain.member.MemberRole;
 import java.time.Clock;
@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class AccessTokenIssuer {
 
-    static final String ROLE_CLAIM = "role";
+    public static final String ROLE_CLAIM = "role";
 
     private final JwtEncoder accessTokenEncoder;
     private final AuthTokenProperties authTokenProperties;

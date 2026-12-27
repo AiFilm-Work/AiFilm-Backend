@@ -1,11 +1,11 @@
-package com.aifilm.api.auth;
+package com.aifilm.api.auth.token;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
 class RefreshTokenHasherTest {
-    
+
     @Test
     void 해시는_SHA_256_해시함수를_통해_정확히_16진수_64자로_만들어진다() {
         // when
