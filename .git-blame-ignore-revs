@@ -1,2 +1,4 @@
 # 전체 Java·Gradle 파일을 .editorconfig 기준으로 재정렬 (#41)
 d8b6f4eb5cf813de98b132b63017ceebdc347bf9
+# 테스트 이름을 한글 문장 형식으로 통일 (#44)
+2ed41831856d3ab795545a9c7285ed0068a72c9a

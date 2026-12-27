@@ -24,7 +24,6 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.stream.LongStream;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -55,8 +54,7 @@ class HomeServiceTest {
     }
 
     @Test
-    @DisplayName("섹션은 10편까지만 내려주고, 한 편 더 조회된 영화가 있으면 hasMore를 true로 내린다")
-    void limitsSectionsToTenMovies() {
+    void 섹션별로_최대_10편을_반환하고_10편을_초과하면_hasMore가_true이다() {
         given(movieRepository.findLatestScreenable(11)).willReturn(cards(1, 11));
         given(movieRepository.findTopRatedScreenable(11)).willReturn(cards(1, 10));
 
@@ -72,8 +70,7 @@ class HomeServiceTest {
     }
 
     @Test
-    @DisplayName("섹션은 최신 등록작, 평점 TOP 순서로 내려가고 평점 TOP만 1부터 순위를 채운다")
-    void ranksOnlyRatingTopSection() {
+    void 최신_등록작과_평점_TOP_순으로_반환하고_평점_TOP에만_순위를_부여한다() {
         given(movieRepository.findLatestScreenable(11)).willReturn(cards(1, 3));
         given(movieRepository.findTopRatedScreenable(11)).willReturn(cards(4, 6));
 
@@ -90,8 +87,7 @@ class HomeServiceTest {
     }
 
     @Test
-    @DisplayName("Clock의 현재 시각으로 노출 중인 배너를 조회하고, 배너 영화들의 장르를 한 번에 조회해 붙인다")
-    void attachesGenresToBanners() {
+    void 현재_노출_중인_배너에_영화별_장르를_추가한다() {
         given(homeBannerRepository.findVisible(NOW)).willReturn(List.of(banner(10L, 1L), banner(11L, 2L)));
         given(genreRepository.findByMovieIds(List.of(1L, 2L))).willReturn(List.of(
                 new MovieGenre(1L, 1L, "SF"),
@@ -106,8 +102,7 @@ class HomeServiceTest {
     }
 
     @Test
-    @DisplayName("장르 메뉴는 장르 ID 순서 그대로 내려간다")
-    void returnsGenreMenu() {
+    void 장르_메뉴를_조회한_순서_그대로_반환한다() {
         given(genreRepository.findAllOrderById()).willReturn(List.of(genre(1L, "SF"), genre(2L, "공포")));
 
         HomeResponse home = homeService.getHome();

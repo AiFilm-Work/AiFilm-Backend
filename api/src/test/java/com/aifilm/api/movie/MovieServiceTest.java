@@ -25,7 +25,6 @@ import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -55,8 +54,7 @@ class MovieServiceTest {
     }
 
     @Test
-    @DisplayName("상세 조회는 영화 정보에 장르와 통계를 붙여 응답한다")
-    void getsMovieDetail() {
+    void 영화_상세_조회_시_장르와_통계를_함께_반환한다() {
         given(movieRepository.findDetailById(MOVIE_ID)).willReturn(Optional.of(
                 detail(NOW.minusDays(30), ScreeningStatus.ACTIVE, AvailabilityStatus.AVAILABLE)));
         given(genreRepository.findByMovieIds(List.of(MOVIE_ID))).willReturn(List.of(
@@ -73,8 +71,7 @@ class MovieServiceTest {
     }
 
     @Test
-    @DisplayName("승인 후 7일이 지나기 전인 영화에는 NEW 배지를 붙인다")
-    void addsNewBadgeWithinSevenDays() {
+    void 승인_후_7일이_지나지_않은_영화에_NEW_배지를_표시한다() {
         given(movieRepository.findDetailById(MOVIE_ID)).willReturn(Optional.of(
                 detail(NOW.minusDays(6), ScreeningStatus.ACTIVE, AvailabilityStatus.AVAILABLE)));
 
@@ -84,8 +81,7 @@ class MovieServiceTest {
     }
 
     @Test
-    @DisplayName("없는 영화면 MOVIE_NOT_FOUND로 실패하고 장르를 조회하지 않는다")
-    void failsWhenMovieMissing() {
+    void 존재하지_않는_영화를_조회하면_MOVIE_NOT_FOUND로_실패하고_장르를_조회하지_않는다() {
         given(movieRepository.findDetailById(MOVIE_ID)).willReturn(Optional.empty());
 
         assertThatThrownBy(() -> movieService.getMovieDetail(MOVIE_ID))
@@ -96,8 +92,8 @@ class MovieServiceTest {
 
     @ParameterizedTest
     @CsvSource({"HIDDEN, AVAILABLE", "UNAVAILABLE, AVAILABLE", "ACTIVE, UNAVAILABLE"})
-    @DisplayName("숨김 처리됐거나 재생할 수 없는 영화면 MOVIE_UNAVAILABLE로 실패하고 장르를 조회하지 않는다")
-    void failsWhenMovieNotScreenable(ScreeningStatus screeningStatus, AvailabilityStatus availabilityStatus) {
+    void 상영할_수_없는_영화를_조회하면_MOVIE_UNAVAILABLE로_실패하고_장르를_조회하지_않는다(ScreeningStatus screeningStatus,
+            AvailabilityStatus availabilityStatus) {
         given(movieRepository.findDetailById(MOVIE_ID)).willReturn(Optional.of(
                 detail(NOW.minusDays(30), screeningStatus, availabilityStatus)));
 

@@ -22,7 +22,6 @@ import java.util.Map;
 import java.util.stream.Collectors;
 import javax.sql.DataSource;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -70,8 +69,7 @@ class HomeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("홈 조회는 노출 순서대로 배너를, 섹션마다 10편과 더보기 여부를 응답한다")
-    void getsHome() throws Exception {
+    void 홈_조회_성공_시_200_OK와_노출_순서대로_배너를_섹션마다_10편과_더보기_여부를_응답한다() throws Exception {
         // 1번이 가장 먼저 승인됐지만 평점이 가장 높다. 나머지 10편은 평점이 같아서 최근 승인 순서로 정렬된다.
         insertMovie(1, "4.90", 1L);
         for (int number = 2; number <= 11; number++) {
@@ -104,8 +102,7 @@ class HomeApiIntegrationTest {
     }
 
     @Test
-    @DisplayName("영화와 배너가 늘어나도 홈 조회 한 번에 나가는 SELECT 수는 같다")
-    void selectCountDoesNotGrowWithMovies() throws Exception {
+    void 영화와_배너가_늘어나도_홈_조회_시_SELECT는_5회_실행된다() throws Exception {
         for (int number = 1; number <= 3; number++) {
             insertMovie(number, "4.00", 1L, 3L);
         }

@@ -25,7 +25,6 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.restdocs.payload.FieldDescriptor;
@@ -53,8 +52,7 @@ class MovieControllerTest {
     private MovieService movieService;
 
     @Test
-    @DisplayName("영화를 조회하면 200과 상세 정보를 반환하고, 시각은 초까지만 내린다")
-    void getMovieDetail() throws Exception {
+    void 영화_상세_조회_성공_시_200_OK와_상세_정보를_응답한다() throws Exception {
         given(movieService.getMovieDetail(101L)).willReturn(sampleDetail());
 
         mockMvc.perform(get(MOVIE, 101L))
@@ -104,8 +102,7 @@ class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("없는 영화를 조회하면 404와 MOVIE_404_1을 반환한다")
-    void getMissingMovie() throws Exception {
+    void 없는_영화_조회_시_404_NOT_FOUND를_응답한다() throws Exception {
         given(movieService.getMovieDetail(999L)).willThrow(new BusinessException(MovieErrorCode.MOVIE_NOT_FOUND));
 
         mockMvc.perform(get(MOVIE, 999L))
@@ -117,8 +114,7 @@ class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("볼 수 없는 영화를 조회하면 404와 MOVIE_404_2를 반환한다")
-    void getUnavailableMovie() throws Exception {
+    void 볼_수_없는_영화_조회_시_404_NOT_FOUND를_응답한다() throws Exception {
         given(movieService.getMovieDetail(102L)).willThrow(new BusinessException(MovieErrorCode.MOVIE_UNAVAILABLE));
 
         mockMvc.perform(get(MOVIE, 102L))
@@ -130,8 +126,7 @@ class MovieControllerTest {
     }
 
     @Test
-    @DisplayName("영화 ID가 1보다 작으면 400을 반환하고 영화를 조회하지 않는다")
-    void getMovieWithInvalidId() throws Exception {
+    void 영화_ID가_1보다_작은_값으로_조회_시_400_BAD_REQUEST를_응답한다() throws Exception {
         mockMvc.perform(get(MOVIE, 0))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("COMMON_400_1"))

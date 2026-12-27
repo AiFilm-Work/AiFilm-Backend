@@ -66,7 +66,7 @@ class OidcIdTokenVerifier {
             return decoder.decode(idToken);
         } catch (BadJwtException e) {
             // 토큰 자체가 잘못됐으므로 다시 로그인해야 한다
-            throw new BusinessException(AuthErrorCode.INVALID_SOCIAL_TOKEN, e);
+            throw new BusinessException(AuthErrorCode.INVALID_SOCIAL_ID_TOKEN, e);
         } catch (JwtException e) {
             // 공개 키(JWKS)를 가져오지 못한 경우 등. 사용자 잘못이 아니므로 401과 나눠 잠시 후 다시 시도하게 한다
             throw new BusinessException(AuthErrorCode.SOCIAL_PROVIDER_UNAVAILABLE, e);

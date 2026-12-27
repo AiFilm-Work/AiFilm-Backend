@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -20,15 +19,13 @@ class MovieDetailTest {
             "UNAVAILABLE, AVAILABLE, false",
             "ACTIVE, UNAVAILABLE, false"
     })
-    @DisplayName("노출 중이고 재생할 수 있는 영화만 보여줄 수 있다")
-    void screenableOnlyWhenActiveAndAvailable(ScreeningStatus screeningStatus,
+    void 노출_중이고_재생_가능한_영화만_상영할_수_있다(ScreeningStatus screeningStatus,
             AvailabilityStatus availabilityStatus, boolean expected) {
         assertThat(detail(screeningStatus, availabilityStatus).isScreenable()).isEqualTo(expected);
     }
 
     @Test
-    @DisplayName("승인 후 7일이 지나기 직전까지 NEW이고, 정확히 7일이 되면 NEW가 아니다")
-    void newUntilSevenDaysAfterApproval() {
+    void 승인_후_7일_직전까지_NEW이고_7일이_되면_NEW가_아니다() {
         MovieDetail detail = detail(ScreeningStatus.ACTIVE, AvailabilityStatus.AVAILABLE);
 
         assertThat(detail.isNewAt(APPROVED_AT)).isTrue();

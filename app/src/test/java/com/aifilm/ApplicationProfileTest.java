@@ -3,7 +3,6 @@ package com.aifilm;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.aifilm.support.IntegrationTest;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,15 +15,13 @@ import org.springframework.test.context.ActiveProfiles;
 class ApplicationProfileTest {
 
     @Nested
-    @DisplayName("프로파일을 지정하지 않았을 때")
-    class NoActiveProfile {
+    class 프로파일을_지정하지_않았을_때 {
 
         @Autowired
         private Environment environment;
 
         @Test
-        @DisplayName("기본 프로파일인 local로 뜨고 application-local.yml이 적용된다")
-        void defaultsToLocal() {
+        void 기본_프로파일로_local이_적용되고_SQL_로그_레벨은_debug이다() {
             assertThat(environment.getActiveProfiles()).isEmpty();
             assertThat(environment.matchesProfiles("local")).isTrue();
             assertThat(environment.getProperty("logging.level.org.hibernate.SQL")).isEqualTo("debug");
@@ -32,16 +29,14 @@ class ApplicationProfileTest {
     }
 
     @Nested
-    @DisplayName("prod 프로파일을 지정했을 때")
     @ActiveProfiles("prod")
-    class ProdProfile {
+    class prod_프로파일을_지정했을_때 {
 
         @Autowired
         private Environment environment;
 
         @Test
-        @DisplayName("local 설정 없이 prod 설정으로 앱이 뜬다")
-        void startsWithProdProfile() {
+        void prod만_활성화되고_local의_SQL_로그_설정은_적용되지_않는다() {
             assertThat(environment.getActiveProfiles()).containsExactly("prod");
             assertThat(environment.matchesProfiles("local")).isFalse();
             assertThat(environment.getProperty("logging.level.org.hibernate.SQL")).isNull();

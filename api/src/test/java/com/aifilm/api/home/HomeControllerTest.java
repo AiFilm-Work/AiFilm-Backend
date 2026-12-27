@@ -19,7 +19,6 @@ import com.aifilm.api.support.ControllerTest;
 import com.epages.restdocs.apispec.ResourceSnippetParameters;
 import java.math.BigDecimal;
 import java.util.List;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.restdocs.payload.JsonFieldType;
@@ -37,8 +36,7 @@ class HomeControllerTest {
     private HomeService homeService;
 
     @Test
-    @DisplayName("홈을 조회하면 200과 배너, 장르 메뉴, 영화 섹션을 반환한다")
-    void getHome() throws Exception {
+    void 홈_조회_성공_시_200_OK와_배너_장르_메뉴_영화_섹션을_응답한다() throws Exception {
         given(homeService.getHome()).willReturn(sampleHome());
 
         mockMvc.perform(get("/api/v1/home"))

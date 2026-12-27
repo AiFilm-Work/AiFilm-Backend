@@ -74,6 +74,10 @@ public class RefreshToken {
         return new RefreshToken(memberId, tokenHash, loginSessionId, expiresAt);
     }
 
+    public boolean isRevoked() {
+        return this.revokedAt != null;
+    }
+
     @PrePersist
     void onCreate() {
         this.createdAt = LocalDateTime.now();

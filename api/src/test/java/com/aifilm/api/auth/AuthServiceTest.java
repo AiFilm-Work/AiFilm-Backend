@@ -143,7 +143,7 @@ class AuthServiceTest {
     @Test
     void ID_토큰_검증에_실패하면_회원을_찾거나_가입하지_않는다() {
         // given
-        BusinessException invalidTokenException = new BusinessException(AuthErrorCode.INVALID_SOCIAL_TOKEN);
+        BusinessException invalidTokenException = new BusinessException(AuthErrorCode.INVALID_SOCIAL_ID_TOKEN);
         given(socialIdTokenVerifier.verify(AuthProvider.KAKAO, ID_TOKEN))
                 .willThrow(invalidTokenException);
 

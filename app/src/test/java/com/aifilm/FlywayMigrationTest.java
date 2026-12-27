@@ -13,7 +13,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import javax.sql.DataSource;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -30,8 +29,7 @@ class FlywayMigrationTest {
     @ParameterizedTest
     @ValueSource(strings = {"flyway_schema_history", "genre", "movie", "movie_genre", "home_banner_movie",
             "youtube_movie_source"})
-    @DisplayName("앱이 뜨면 Flyway가 실행되어 스키마 이력과 영화·장르·홈 배너·YouTube 출처 테이블이 생긴다")
-    void createsTables(String tableName) throws SQLException {
+    void Flyway_마이그레이션으로_스키마_이력과_서비스_테이블이_생성된다(String tableName) throws SQLException {
         try (Connection connection = dataSource.getConnection();
                 ResultSet tables = connection.getMetaData()
                         .getTables(connection.getCatalog(), null, tableName, new String[]{"TABLE"})) {
@@ -40,8 +38,7 @@ class FlywayMigrationTest {
     }
 
     @Test
-    @DisplayName("장르 기준 데이터가 정해진 ID로 들어간다")
-    void insertsGenres() throws SQLException {
+    void 기본_장르가_지정된_ID로_저장된다() throws SQLException {
         Map<Long, String> genres = new LinkedHashMap<>();
         try (Connection connection = dataSource.getConnection();
                 Statement statement = connection.createStatement();
@@ -62,8 +59,7 @@ class FlywayMigrationTest {
     }
 
     @Test
-    @DisplayName("통합 테스트 DB에는 로컬 샘플 영화가 들어가지 않는다")
-    void doesNotInsertLocalSampleMovies() throws SQLException {
+    void 통합_테스트_DB에는_로컬_샘플_영화가_저장되지_않는다() throws SQLException {
         try (Connection connection = dataSource.getConnection();
                 Statement statement = connection.createStatement();
                 ResultSet rows = statement.executeQuery(
@@ -75,8 +71,7 @@ class FlywayMigrationTest {
 
     // 컬럼 순서가 바뀌면 정렬에 인덱스를 쓰지 못하므로 이름뿐 아니라 순서까지 확인한다
     @Test
-    @DisplayName("홈 섹션 정렬용 인덱스가 노출 조건 컬럼, 정렬 컬럼 순서로 만들어진다")
-    void createsHomeSectionIndexes() throws SQLException {
+    void YouTube_재생_상태를_포함한_홈_정렬_인덱스의_컬럼_순서가_일치한다() throws SQLException {
         assertThat(indexColumns("idx_movie_screening_availability_approved_at"))
                 .containsExactly("screening_status", "youtube_availability_status", "approved_at");
         assertThat(indexColumns("idx_movie_screening_availability_rating"))
@@ -86,8 +81,7 @@ class FlywayMigrationTest {
 
     // 출처와 무관한 재생 가능 여부(availability_status)로 홈 섹션을 거르는 인덱스. 구조는 V4 인덱스와 같다
     @Test
-    @DisplayName("홈 섹션 정렬용 인덱스가 출처와 무관한 노출 조건 컬럼으로도 만들어진다")
-    void createsHomeSectionIndexesOnAvailabilityStatus() throws SQLException {
+    void 공통_재생_상태를_포함한_홈_정렬_인덱스의_컬럼_순서가_일치한다() throws SQLException {
         assertThat(indexColumns("idx_movie_screening_availability_status_approved_at"))
                 .containsExactly("screening_status", "availability_status", "approved_at");
         assertThat(indexColumns("idx_movie_screening_availability_status_rating"))

@@ -19,14 +19,16 @@ dependencies {
 
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
-    // Access Token(JWT)을 HS256으로 서명한다(NimbusJwtEncoder). 버전은 Spring Boot BOM이 관리한다.
-    implementation 'org.springframework.security:spring-security-oauth2-jose'
+    // Spring Security와 Access Token(JWT) 서명·검증(Nimbus, HS256)을 함께 가져온다. 버전은 Spring Boot BOM이 관리한다.
+    implementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-validation-test'
     testImplementation 'org.springframework.boot:spring-boot-starter-restdocs'
     testImplementation 'org.springframework.restdocs:spring-restdocs-mockmvc'
     testImplementation 'com.epages:restdocs-api-spec-mockmvc:0.20.1'
+    // 슬라이스 테스트(@WebMvcTest)에서 Spring Security 자동 설정을 쓰기 위한 테스트 짝 스타터
+    testImplementation 'org.springframework.boot:spring-boot-starter-security-oauth2-resource-server-test'
 }
 
 openapi3 {

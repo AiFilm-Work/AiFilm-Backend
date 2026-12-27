@@ -76,7 +76,7 @@ class OidcIdTokenVerifierTest {
         String idToken = otherSigner.sign(kakaoClaims.build());
 
         // when & then
-        assertFailsWith(kakaoVerifier, idToken, AuthErrorCode.INVALID_SOCIAL_TOKEN);
+        assertFailsWith(kakaoVerifier, idToken, AuthErrorCode.INVALID_SOCIAL_ID_TOKEN);
     }
 
     @Test
@@ -86,7 +86,7 @@ class OidcIdTokenVerifierTest {
         String idToken = TEST_ID_TOKEN_SIGNER.sign(kakaoClaims.audience("9d8c7b6a5f4e3d2c1b0a9f8e7d6c5b4a").build());
 
         // when & then
-        assertFailsWith(kakaoVerifier, idToken, AuthErrorCode.INVALID_SOCIAL_TOKEN);
+        assertFailsWith(kakaoVerifier, idToken, AuthErrorCode.INVALID_SOCIAL_ID_TOKEN);
     }
 
     @Test
@@ -95,7 +95,7 @@ class OidcIdTokenVerifierTest {
         String idToken = TEST_ID_TOKEN_SIGNER.sign(kakaoClaims.issuer("https://example.com").build());
 
         // when & then
-        assertFailsWith(kakaoVerifier, idToken, AuthErrorCode.INVALID_SOCIAL_TOKEN);
+        assertFailsWith(kakaoVerifier, idToken, AuthErrorCode.INVALID_SOCIAL_ID_TOKEN);
     }
 
     @Test
@@ -105,7 +105,7 @@ class OidcIdTokenVerifierTest {
         String idToken = TEST_ID_TOKEN_SIGNER.sign(kakaoClaims.expirationTime(Date.from(NOW.minusSeconds(61))).build());
 
         // when & then
-        assertFailsWith(kakaoVerifier, idToken, AuthErrorCode.INVALID_SOCIAL_TOKEN);
+        assertFailsWith(kakaoVerifier, idToken, AuthErrorCode.INVALID_SOCIAL_ID_TOKEN);
     }
 
     @Test
@@ -125,7 +125,7 @@ class OidcIdTokenVerifierTest {
     void ID_토큰_형식이_아니면_실패한다() {
         // when & then
         // "헤더.클레임.서명" 모양이 아닌 아무 문자열이 idToken으로 들어온 경우
-        assertFailsWith(kakaoVerifier, "not-an-id-token", AuthErrorCode.INVALID_SOCIAL_TOKEN);
+        assertFailsWith(kakaoVerifier, "not-an-id-token", AuthErrorCode.INVALID_SOCIAL_ID_TOKEN);
     }
 
     @Test

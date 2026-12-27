@@ -5,21 +5,21 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.nio.charset.StandardCharsets;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.web.servlet.MockMvc;
 
 @WebMvcTest(ApiResponseTestController.class)
+@AutoConfigureMockMvc(addFilters = false)
 class ApiResponseSerializationTest {
 
     @Autowired
     private MockMvc mockMvc;
 
     @Test
-    @DisplayName("성공 응답은 status, code, message, data 순서로 직렬화된다")
-    void successResponseFieldOrder() throws Exception {
+    void 성공_응답은_status_code_message_data_순으로_직렬화된다() throws Exception {
         String body = mockMvc.perform(get("/test/api-response/success"))
                 .andExpect(status().isOk())
                 .andReturn()
@@ -31,8 +31,7 @@ class ApiResponseSerializationTest {
     }
 
     @Test
-    @DisplayName("실패 응답도 같은 순서로 직렬화되고, data는 빠지지 않고 null로 나가며 errors는 없다")
-    void failResponseFieldOrder() throws Exception {
+    void 실패_응답도_같은_필드_순서로_직렬화하고_data는_null로_errors는_생략한다() throws Exception {
         String body = mockMvc.perform(get("/test/api-response/fail"))
                 .andExpect(status().isNotFound())
                 .andReturn()
@@ -44,8 +43,7 @@ class ApiResponseSerializationTest {
     }
 
     @Test
-    @DisplayName("검증 실패 응답은 data 다음에 errors가 직렬화된다")
-    void failWithErrorsResponseFieldOrder() throws Exception {
+    void 입력값_검증_실패_응답은_data_다음에_errors를_직렬화한다() throws Exception {
         String body = mockMvc.perform(get("/test/api-response/fail-with-errors"))
                 .andExpect(status().isBadRequest())
                 .andReturn()
