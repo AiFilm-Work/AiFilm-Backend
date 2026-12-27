@@ -144,7 +144,7 @@ Entity / Repository:
 
 ## Authentication
 
-앱이 카카오·구글 SDK로 받은 ID 토큰을 서버가 검증하고, 서버가 발급한 Access Token과 Refresh Token으로 인증한다. 로그인 API는 `POST /api/v1/auth/oauth/{provider}`다.
+앱이 카카오·구글 SDK로 받은 ID 토큰을 서버가 검증하고, 서버가 발급한 Access Token과 Refresh Token으로 인증한다. 로그인은 `POST /api/v1/auth/oauth/{provider}`, 재발급은 `POST /api/v1/auth/refresh`, 로그아웃은 `POST /api/v1/auth/logout`이다.
 
 - ID 토큰은 서명, `iss`, `aud`, `exp`를 모두 검증한 뒤 `sub`를 쓴다. 디코딩만 해서 값을 꺼내 쓰지 않는다. 검증 인터페이스는 `domain`의 `SocialIdTokenVerifier`, 구현은 `infra`에 있다.
 - 토큰이 잘못된 경우(위조, 다른 앱용, 만료)는 401 `AUTH_401_1`, 카카오·구글의 공개 키(JWKS)를 가져오지 못한 경우는 503 `AUTH_503_1`로 나눈다. 앱은 401이면 다시 로그인을, 503이면 잠시 뒤 재시도를 안내한다.
@@ -153,7 +153,27 @@ Entity / Repository:
 - 가입할 때 닉네임은 비워 두고(`member_account.nickname` NULL) 화면에는 `관객` + 회원 ID로 보여준다. 카카오·구글 닉네임은 실명일 수 있어 쓰지 않는다. 리뷰·댓글처럼 닉네임이 남에게 보이는 기능은 닉네임을 정한 회원만 쓰게 한다.
 - 같은 계정의 첫 로그인이 동시에 오면 DB UNIQUE로 한 건만 저장한다. 위반은 가입 트랜잭션 밖(`AuthService`)에서 잡고 새 트랜잭션으로 다시 조회해 기존 회원으로 로그인시킨다. 가입 트랜잭션 안에서 잡으면 그 트랜잭션은 롤백만 할 수 있는 상태라 커밋에서 실패한다.
 - Refresh Token은 원문이 아니라 SHA-256 해시만 저장한다. ID 토큰, Access Token, Refresh Token의 원문은 로그에 남기지 않는다.
-- Spring Security 스타터는 아직 넣지 않았다. 넣으면 기본 설정이 모든 API를 막는다. JWT 발급·검증은 `spring-security-oauth2-jose`만 쓰고, 접근 규칙은 Access Token 검증 이슈에서 스타터와 함께 정한다.
+
+접근 규칙:
+
+- Spring Security(`oauth2-resource-server`)로 `Authorization: Bearer`의 Access Token(JWT, HS256)을 검증한다. 세션을 쓰지 않는다(STATELESS). 설정은 `api`의 `SecurityConfig`에 있다.
+- 공개 API(홈·영화 조회, `POST /api/v1/auth/**`, Swagger, 헬스체크)만 허용 목록(`permitAll`)에 두고, 나머지는 로그인이 필요하다. `/api/v1/admin/**`은 ADMIN만 호출한다. 공개 API를 추가하면 허용 목록에도 넣는다.
+- `@ControllerTest`는 MockMvc에서 Security 필터를 빼므로 허용 목록 누락을 잡지 못한다. 접근 규칙은 필터를 켠 `SecurityConfigTest`(테스트 전용 `SecurityTestController`)로 확인한다.
+- `permitAll`이어도 `Authorization` 헤더가 있으면 토큰 검증 필터가 먼저 검사해서, 만료된 토큰이면 401로 끝난다. 앱은 Access Token이 만료된 뒤에 재발급을 부르므로, `POST /api/v1/auth/**`에서는 Bearer 토큰을 읽지 않는다.
+- Security 필터의 401(`AUTH_401_2`)·403(`AUTH_403_1`)은 컨트롤러 밖에서 나서 `GlobalExceptionHandler`까지 오지 않는다. `SecurityErrorResponseHandler`(EntryPoint, AccessDeniedHandler)가 `ApiResponse` 형식으로 응답한다.
+- Worker만 실행하면 `SecurityConfig`가 등록되지 않아 Spring Boot 기본 Security가 적용된다. 이때도 `/actuator/health`가 열려 있는지 `ActuatorEndpointTest`로 확인한다.
+
+Refresh Token:
+
+- Refresh Token은 한 번만 쓴다(Rotation). 재발급하면 받은 토큰을 폐기하고 같은 `login_session_id`로 새 토큰을 발급한다. 로그인할 때마다 새 `login_session_id`가 생긴다.
+- 재발급 여부는 `revoked_at IS NULL AND expires_at > :now` 조건부 UPDATE의 변경 행 수로 정한다. 먼저 조회하고 나중에 바꾸면 같은 토큰으로 온 동시 요청이 둘 다 통과한다.
+- 쓸 수 없는 이유는 둘로 나눈다. 만료는 `expires_at`을 현재 시각과 비교해 판단하고 `revoked_at`을 채우지 않는다. `revoked_at`은 재발급, 로그아웃, 재사용 감지처럼 사건으로 막았을 때만 채운다.
+- 이미 폐기된 토큰이 다시 오면 탈취로 보고 같은 `login_session_id`의 토큰을 모두 폐기한다. 폐기와 만료가 겹치면 폐기를 먼저 본다. 만료만 된 토큰은 폐기하지 않는다.
+- 없거나, 만료됐거나, 이미 쓴 토큰은 모두 401 `AUTH_401_3`이다. 앱은 이 코드를 받으면 로그인 화면으로 보낸다.
+- 현재 시각은 요청마다 `Clock`으로 한 번만 구해 같은 값을 쓴다. 쿼리에서 DB의 `NOW()`를 쓰지 않는다(RDS는 UTC, 저장 값은 KST `LocalDateTime`).
+- 로그아웃은 없거나 이미 폐기된 토큰이어도 200이고, 폐기 시각은 처음 값을 유지한다.
+- 재사용 감지 로그는 `warn`으로 회원 ID, 로그인 세션 ID, 폐기 개수, 폐기 후 지난 시간만 남긴다.
+- 알려진 문제(#46): 재사용을 감지한 뒤 예외를 던지면 세션 폐기도 롤백되고, 같은 토큰으로 재발급이 동시에 오면 정상 사용자가 재사용으로 판정될 수 있다.
 
 ## API Documentation
 
@@ -368,9 +388,13 @@ docker compose up -d                         # MySQL만 실행 (IntelliJ로 앱�
 테스트 작성 형식:
 
 - 테스트 메서드 이름은 확인하는 규칙을 한글 문장으로 쓰고(단어는 `_`로 잇는다), `@DisplayName`은 쓰지 않는다. 성공 경우는 `~할_수_있다`, 실패 경우는 `~하면_실패한다`처럼 쓴다. 고유명사는 `YouTube`, `ID`로 표기한다. (예: `이미_YouTube_출처가_있는_영화에_다시_저장하면_덮어쓰지_않고_실패한다`)
+- 이름에는 테스트가 검증하는 내용만 쓰고, 핵심 규칙은 빼지 않는다. 에러 코드 같은 값은 이름에 넣지 않고 본문에서 확인한다.
+- 컨트롤러 테스트는 `{요청 상황}_시_{상태 코드}_{상태 이름}을_응답한다`, 성공은 `{기능}_성공_시_200_OK와_{핵심 응답}을_응답한다`로 쓴다. (예: `공백인_Refresh_Token으로_재발급_요청_시_400_BAD_REQUEST를_응답한다`)
+- `@Nested` 클래스 이름은 상황을 `~했을_때`로 쓴다. (예: `Worker만_켰을_때`)
 - 본문은 `// given`, `// when`, `// then`으로 나눈다. 실행과 검증이 한 문장이면(`assertThatThrownBy` 등) `// when & then`으로 쓰고, 준비할 것이 없으면 `// given`을 생략한다.
 - 테스트 데이터는 실제 값처럼 만든다(영상 ID, URL 등은 영문 소문자와 하이픈). 비즈니스 판단에 쓰지 않는 시각도 `LocalDateTime.now()` 대신 고정값을 쓴다.
-- 아직 이 형식이 아닌 기존 테스트는 고칠 때 함께 맞춘다.
+- mock의 stub은 실제 의존 객체가 하는 행동만 흉내 낸다. 테스트 대상이 만들 예외나 결과를 stub이 대신 만들게 하지 않는다. (예: 없는 토큰이면 리포지토리는 `Optional.empty()`를 돌려주고, 예외는 서비스가 던진다)
+- stub한 호출은 다시 verify하지 않는다. 반환값에 드러나지 않는 부수 효과(저장, 폐기, 외부 호출)가 규칙일 때만 `then(...).should()`, `never()`, `shouldHaveNoInteractions()`로 확인한다.
 
 Worker에서는 특히 다음을 검증한다.
 
