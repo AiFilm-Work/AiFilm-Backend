@@ -154,6 +154,21 @@ class SecurityConfigTest {
                 .andExpect(status().isOk());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {
+            "/api/v1/auth/oauth/kakao",
+            "/api/v1/auth/refresh",
+            "/api/v1/auth/logout"
+    })
+    void 만료된_Access_Token이_붙어_있어도_로그인_재발급_로그아웃을_호출할_수_있다(String path) throws Exception {
+        // given
+        String expiredAccessToken = generateAccessToken(Instant.now().minus(Duration.ofHours(1)), MEMBER_ROLE);
+
+        // when & then
+        mockMvc.perform(post(path).header(HttpHeaders.AUTHORIZATION, BEARER_PREFIX + expiredAccessToken))
+                .andExpect(status().isOk());
+    }
+
     private String generateAccessToken(Instant expiresAt, String role) {
         JwtClaimsSet claims = JwtClaimsSet.builder()
                 .subject("1")

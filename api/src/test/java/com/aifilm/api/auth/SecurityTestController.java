@@ -42,4 +42,15 @@ class SecurityTestController {
     String adminMovie() {
         return "ok";
     }
+
+    // auth api
+    @PostMapping("/api/v1/auth/refresh")
+    String refreshToken() {
+        return "ok";
+    }
+
+    @PostMapping("/api/v1/auth/logout")
+    String logout() {
+        return "ok";
+    }
 }
