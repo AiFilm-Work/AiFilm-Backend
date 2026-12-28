@@ -78,10 +78,10 @@ class RefreshTokenReuseIntegrationTest {
         }
     }
 
-    // 재사용을 감지해 세션 토큰을 폐기한 뒤 같은 트랜잭션에서 예외를 던져, 폐기까지 롤백되는 문제를 보여 준다.
-    // 세션 폐기를 커밋하도록 고치면 유효한 토큰도 폐기된다로 단언을 바꾼다.
+    // 재사용을 감지하면 해당 로그인 세션 토큰들의 폐기(커밋)와, 401응답이 모두 실행되어야 한다.
+    // 단위 테스트에서는 @Transactional이 동작하지 않으므로, 커밋여부는 이 통합 테스트로만 확인할 수 있다.
     @Test
-    void 이미_폐기된_Refresh_Token으로_재발급_요청을_하면_401로_응답하지만_같은_로그인세션의_토큰들은_폐기되지_않는다() throws Exception {
+    void 이미_폐기된_Refresh_Token으로_재발급_요청을_하면_401로_응답하고_같은_로그인세션의_토큰들을_모두_폐기한다() throws Exception {
         // when
         mockMvc.perform(post(REFRESH_PATH)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -94,8 +94,13 @@ class RefreshTokenReuseIntegrationTest {
 
         // then
         assertThat(findRevokedAt(REVOKED_TOKEN_HASH)).isEqualTo(REVOKED_AT);
-        assertThat(findRevokedAt(ACTIVE_TOKEN_1_HASH)).isNull();
-        assertThat(findRevokedAt(ACTIVE_TOKEN_2_HASH)).isNull();
+
+        LocalDateTime activeToken1RevokedAt = findRevokedAt(ACTIVE_TOKEN_1_HASH);
+        LocalDateTime activeToken2RevokedAt = findRevokedAt(ACTIVE_TOKEN_2_HASH);
+
+        assertThat(activeToken1RevokedAt).isNotNull();
+        assertThat(activeToken2RevokedAt).isNotNull();
+        assertThat(activeToken1RevokedAt).isEqualTo(activeToken2RevokedAt);
     }
 
     private long insertMember() throws SQLException {
