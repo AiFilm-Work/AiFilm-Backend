@@ -72,9 +72,9 @@ class FlywayMigrationTest {
     // 컬럼 순서가 바뀌면 정렬에 인덱스를 쓰지 못하므로 이름뿐 아니라 순서까지 확인한다
     @Test
     void YouTube_재생_상태를_포함한_홈_정렬_인덱스의_컬럼_순서가_일치한다() throws SQLException {
-        assertThat(indexColumns("idx_movie_screening_availability_approved_at"))
+        assertThat(indexColumns("movie", "idx_movie_screening_availability_approved_at"))
                 .containsExactly("screening_status", "youtube_availability_status", "approved_at");
-        assertThat(indexColumns("idx_movie_screening_availability_rating"))
+        assertThat(indexColumns("movie", "idx_movie_screening_availability_rating"))
                 .containsExactly("screening_status", "youtube_availability_status", "average_rating", "review_count",
                         "approved_at");
     }
@@ -82,23 +82,31 @@ class FlywayMigrationTest {
     // 출처와 무관한 재생 가능 여부(availability_status)로 홈 섹션을 거르는 인덱스. 구조는 V4 인덱스와 같다
     @Test
     void 공통_재생_상태를_포함한_홈_정렬_인덱스의_컬럼_순서가_일치한다() throws SQLException {
-        assertThat(indexColumns("idx_movie_screening_availability_status_approved_at"))
+        assertThat(indexColumns("movie", "idx_movie_screening_availability_status_approved_at"))
                 .containsExactly("screening_status", "availability_status", "approved_at");
-        assertThat(indexColumns("idx_movie_screening_availability_status_rating"))
+        assertThat(indexColumns("movie", "idx_movie_screening_availability_status_rating"))
                 .containsExactly("screening_status", "availability_status", "average_rating", "review_count",
                         "approved_at");
     }
 
-    private List<String> indexColumns(String indexName) throws SQLException {
+    @Test
+    void 세션_일괄_폐기용_Refresh_Token_인덱스는_login_session_id_하나로_구성된다() throws SQLException {
+        // when & then
+        assertThat(indexColumns("refresh_token", "idx_refresh_token_login_session_id"))
+                .containsExactly("login_session_id");
+    }
+
+    private List<String> indexColumns(String tableName, String indexName) throws SQLException {
         List<String> columns = new ArrayList<>();
         try (Connection connection = dataSource.getConnection();
                 PreparedStatement statement = connection.prepareStatement("""
                         SELECT column_name
                         FROM information_schema.statistics
-                        WHERE table_schema = DATABASE() AND table_name = 'movie' AND index_name = ?
+                        WHERE table_schema = DATABASE() AND table_name = ? AND index_name = ?
                         ORDER BY seq_in_index
                         """)) {
-            statement.setString(1, indexName);
+            statement.setString(1, tableName);
+            statement.setString(2, indexName);
             try (ResultSet rows = statement.executeQuery()) {
                 while (rows.next()) {
                     columns.add(rows.getString(1));
