@@ -2,6 +2,7 @@ package com.aifilm.api.auth;
 
 import com.aifilm.api.auth.token.RefreshTokenHasher;
 import com.aifilm.domain.auth.RefreshTokenRepository;
+import com.aifilm.domain.auth.RevokedReason;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,6 @@ public class LogoutService {
     @Transactional
     public void logout(String rawRefreshToken) {
         String tokenHash = RefreshTokenHasher.hash(rawRefreshToken);
-        refreshTokenRepository.revokeByTokenHash(tokenHash, LocalDateTime.now(clock));
+        refreshTokenRepository.revokeByTokenHash(tokenHash, LocalDateTime.now(clock), RevokedReason.LOGGED_OUT);
     }
 }

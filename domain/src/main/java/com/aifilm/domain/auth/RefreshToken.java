@@ -2,6 +2,8 @@ package com.aifilm.domain.auth;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
@@ -40,6 +42,11 @@ public class RefreshToken {
 
     // 폐기되지 않았으면 null
     private LocalDateTime revokedAt;
+    
+    // 폐기되지 않았으면 null. 이 컬럼 추가 전이나 이전 버전으로 롤백한 동안 폐기된 토큰도 null이다
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private RevokedReason revokedReason;
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;

@@ -13,6 +13,7 @@ import com.aifilm.api.auth.token.RefreshTokenHasher;
 import com.aifilm.api.auth.token.RefreshTokenIssuer;
 import com.aifilm.domain.auth.RefreshToken;
 import com.aifilm.domain.auth.RefreshTokenRepository;
+import com.aifilm.domain.auth.RevokedReason;
 import com.aifilm.domain.member.MemberAccount;
 import com.aifilm.domain.member.MemberAccountRepository;
 import com.aifilm.domain.member.MemberRole;
@@ -68,7 +69,7 @@ class RefreshTokenRotatorTest {
     void 만료되지_않고_폐기되지_않은_Refresh_Token으로_재발급하면_같은_로그인_세션으로_새_토큰을_발급한다() {
         // given
         RefreshToken refreshToken = RefreshToken.issue(MEMBER_ID, TOKEN_HASH, LOGIN_SESSION_ID, NOW.plusDays(30));
-        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW)).willReturn(true);
+        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW, RevokedReason.ROTATED)).willReturn(true);
         given(refreshTokenRepository.findByTokenHash(TOKEN_HASH)).willReturn(Optional.of(refreshToken));
         given(memberAccountRepository.findById(MEMBER_ID)).willReturn(Optional.of(memberAccount));
         given(accessTokenIssuer.issue(MEMBER_ID, MemberRole.MEMBER)).willReturn(NEW_ACCESS_TOKEN);
@@ -88,12 +89,13 @@ class RefreshTokenRotatorTest {
     @Test
     void 없는_Refresh_Token으로_재발급하면_빈_결과를_반환한다() {
         // given
-        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW)).willReturn(false);
+        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW, RevokedReason.ROTATED))
+                .willReturn(false);
         given(refreshTokenRepository.findByTokenHash(TOKEN_HASH)).willReturn(Optional.empty());
 
         // when & then
         assertThat(refreshTokenRotator.rotate(RAW_REFRESH_TOKEN)).isEmpty();
-        then(refreshTokenRepository).should(never()).revokeAllByLoginSessionId(any(), any());
+        then(refreshTokenRepository).should(never()).revokeAllByLoginSessionId(any(), any(), any());
         then(memberAccountRepository).shouldHaveNoInteractions();
         then(accessTokenIssuer).shouldHaveNoInteractions();
         then(refreshTokenIssuer).shouldHaveNoInteractions();
@@ -103,12 +105,13 @@ class RefreshTokenRotatorTest {
     void 폐기되지_않고_만료된_Refresh_Token으로_재발급하면_같은_로그인세션의_다른_토큰들은_폐기하지_않고_빈_결과를_반환한다() {
         // given
         RefreshToken expiredToken = RefreshToken.issue(MEMBER_ID, TOKEN_HASH, LOGIN_SESSION_ID, NOW.minusDays(1));
-        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW)).willReturn(false);
+        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW, RevokedReason.ROTATED))
+                .willReturn(false);
         given(refreshTokenRepository.findByTokenHash(TOKEN_HASH)).willReturn(Optional.of(expiredToken));
 
         // when & then
         assertThat(refreshTokenRotator.rotate(RAW_REFRESH_TOKEN)).isEmpty();
-        then(refreshTokenRepository).should(never()).revokeAllByLoginSessionId(any(), any());
+        then(refreshTokenRepository).should(never()).revokeAllByLoginSessionId(any(), any(), any());
         then(memberAccountRepository).shouldHaveNoInteractions();
         then(accessTokenIssuer).shouldHaveNoInteractions();
         then(refreshTokenIssuer).shouldHaveNoInteractions();
@@ -120,12 +123,14 @@ class RefreshTokenRotatorTest {
         RefreshToken revokedToken = RefreshToken.issue(MEMBER_ID, TOKEN_HASH, LOGIN_SESSION_ID, NOW.plusDays(30));
         ReflectionTestUtils.setField(revokedToken, "revokedAt", NOW.minusHours(1));
 
-        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW)).willReturn(false);
+        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW, RevokedReason.ROTATED))
+                .willReturn(false);
         given(refreshTokenRepository.findByTokenHash(TOKEN_HASH)).willReturn(Optional.of(revokedToken));
 
         // when & then
         assertThat(refreshTokenRotator.rotate(RAW_REFRESH_TOKEN)).isEmpty();
-        then(refreshTokenRepository).should().revokeAllByLoginSessionId(LOGIN_SESSION_ID, NOW);
+        then(refreshTokenRepository).should()
+                .revokeAllByLoginSessionId(LOGIN_SESSION_ID, NOW, RevokedReason.REUSE_DETECTED);
         then(memberAccountRepository).shouldHaveNoInteractions();
         then(accessTokenIssuer).shouldHaveNoInteractions();
         then(refreshTokenIssuer).shouldHaveNoInteractions();
@@ -138,12 +143,14 @@ class RefreshTokenRotatorTest {
                 NOW.minusDays(1));
         ReflectionTestUtils.setField(revokedExpiredToken, "revokedAt", NOW.minusHours(1));
 
-        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW)).willReturn(false);
+        given(refreshTokenRepository.revokeIfValidByTokenHash(TOKEN_HASH, NOW, RevokedReason.ROTATED))
+                .willReturn(false);
         given(refreshTokenRepository.findByTokenHash(TOKEN_HASH)).willReturn(Optional.of(revokedExpiredToken));
 
         // when & then
         assertThat(refreshTokenRotator.rotate(RAW_REFRESH_TOKEN)).isEmpty();
-        then(refreshTokenRepository).should().revokeAllByLoginSessionId(LOGIN_SESSION_ID, NOW);
+        then(refreshTokenRepository).should()
+                .revokeAllByLoginSessionId(LOGIN_SESSION_ID, NOW, RevokedReason.REUSE_DETECTED);
         then(memberAccountRepository).shouldHaveNoInteractions();
         then(accessTokenIssuer).shouldHaveNoInteractions();
         then(refreshTokenIssuer).shouldHaveNoInteractions();

@@ -7,6 +7,7 @@ import com.aifilm.api.auth.token.RefreshTokenHasher;
 import com.aifilm.api.auth.token.RefreshTokenIssuer;
 import com.aifilm.domain.auth.RefreshToken;
 import com.aifilm.domain.auth.RefreshTokenRepository;
+import com.aifilm.domain.auth.RevokedReason;
 import com.aifilm.domain.member.MemberAccount;
 import com.aifilm.domain.member.MemberAccountRepository;
 import java.time.Clock;
@@ -37,7 +38,8 @@ public class RefreshTokenRotator {
         String tokenHash = RefreshTokenHasher.hash(rawRefreshToken);
         LocalDateTime now = LocalDateTime.now(clock);
 
-        boolean revokeSucceeded = refreshTokenRepository.revokeIfValidByTokenHash(tokenHash, now);
+        boolean revokeSucceeded = refreshTokenRepository.revokeIfValidByTokenHash(tokenHash, now,
+                RevokedReason.ROTATED);
 
         Optional<RefreshToken> foundToken = refreshTokenRepository.findByTokenHash(tokenHash);
         if (foundToken.isEmpty()) {
@@ -48,7 +50,8 @@ public class RefreshTokenRotator {
 
         if (!revokeSucceeded) {
             if (refreshToken.isRevoked()) {
-                int revokedCount = refreshTokenRepository.revokeAllByLoginSessionId(loginSessionId, now);
+                int revokedCount = refreshTokenRepository.revokeAllByLoginSessionId(
+                        loginSessionId, now, RevokedReason.REUSE_DETECTED);
                 logRefreshTokenReuse(refreshToken, revokedCount, now);
             }
             return Optional.empty();

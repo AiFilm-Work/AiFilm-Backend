@@ -1,6 +1,7 @@
 package com.aifilm.infra.mysql.auth;
 
 import com.aifilm.domain.auth.RefreshToken;
+import com.aifilm.domain.auth.RevokedReason;
 import java.time.LocalDateTime;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -13,31 +14,39 @@ public interface JpaRefreshTokenRepository extends JpaRepository<RefreshToken, L
     @Modifying
     @Query("""
             UPDATE RefreshToken r
-            SET r.revokedAt = :revokedAt
+            SET r.revokedAt = :revokedAt, r.revokedReason = :revokedReason
             WHERE r.tokenHash = :tokenHash
             AND r.revokedAt IS NULL
             """)
-    void revokeByTokenHash(@Param("tokenHash") String tokenHash, @Param("revokedAt") LocalDateTime revokedAt);
+    void revokeByTokenHash(
+            @Param("tokenHash") String tokenHash,
+            @Param("revokedAt") LocalDateTime revokedAt,
+            @Param("revokedReason") RevokedReason revokedReason);
 
     @Modifying
     @Query("""
             UPDATE RefreshToken r
-            SET r.revokedAt = :now
+            SET r.revokedAt = :now, r.revokedReason = :revokedReason
             WHERE r.tokenHash = :tokenHash
             AND r.expiresAt > :now
             AND r.revokedAt IS NULL
             """)
-    int revokeIfValidByTokenHash(@Param("tokenHash") String tokenHash, @Param("now") LocalDateTime now);
+    int revokeIfValidByTokenHash(
+            @Param("tokenHash") String tokenHash,
+            @Param("now") LocalDateTime now,
+            @Param("revokedReason") RevokedReason revokedReason);
 
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
     @Modifying
     @Query("""
             UPDATE RefreshToken r
-            SET r.revokedAt = :revokedAt
+            SET r.revokedAt = :revokedAt, r.revokedReason = :revokedReason
             WHERE r.loginSessionId = :loginSessionId
             AND r.revokedAt IS NULL
             """)
-    int revokeAllByLoginSessionId(@Param("loginSessionId") String loginSessionId,
-            @Param("revokedAt") LocalDateTime revokedAt);
+    int revokeAllByLoginSessionId(
+            @Param("loginSessionId") String loginSessionId,
+            @Param("revokedAt") LocalDateTime revokedAt,
+            @Param("revokedReason") RevokedReason revokedReason);
 }

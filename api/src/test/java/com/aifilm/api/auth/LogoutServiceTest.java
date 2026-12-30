@@ -4,6 +4,7 @@ import static org.mockito.BDDMockito.then;
 
 import com.aifilm.api.auth.token.RefreshTokenHasher;
 import com.aifilm.domain.auth.RefreshTokenRepository;
+import com.aifilm.domain.auth.RevokedReason;
 import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -38,6 +39,6 @@ public class LogoutServiceTest {
 
         // then
         String tokenHash = RefreshTokenHasher.hash(REFRESH_TOKEN);
-        then(refreshTokenRepository).should().revokeByTokenHash(tokenHash, FIXED_TIME);
+        then(refreshTokenRepository).should().revokeByTokenHash(tokenHash, FIXED_TIME, RevokedReason.LOGGED_OUT);
     }
 }
